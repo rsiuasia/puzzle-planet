@@ -101,3 +101,7 @@ The 24 places in the passport
 coin, gem (crystal), house (Ryan at home), rover, rover_broken, tri (the turning triangle)
 
 `coin` 200x200, `gem` 162x162, `house` 960x860, `rover` 480x384, `rover_broken` 480x460, `tri` 210x210
+
+## Ice Slide (recolored from the Mars pictures)
+
+`bg_ice_t` 585x1266, `bg_ice_w` 1180x820, `pl_slide` 440x440, `rock_ice_1` 240x240, `rock_ice_2` 240x240, `rock_ice_3` 240x240
