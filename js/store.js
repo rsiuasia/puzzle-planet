@@ -47,6 +47,7 @@ export function tidyPlayer(raw) {
     puzzles: obj(p.puzzles),
     rocket: { engine: part('engine'), boost: part('boost'), body: part('body'), wings: part('wings'), cock: part('cock'), goal: text(rocket.goal, 10, 'engine') },
     seen: obj(p.seen),
+    trips: Object.fromEntries(Object.entries(obj(p.trips)).filter(([k, d]) => ['moon', 'mars', 'jupiter', 'saturn', 'neptune'].includes(k) && /^\d{4}-\d\d-\d\d$/.test(d))), // place: day of the first landing
   };
 }
 
