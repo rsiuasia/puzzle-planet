@@ -109,3 +109,12 @@ coin, gem (crystal), house (Ryan at home), rover, rover_broken, tri (the turning
 ## Memory Planet (put together from the Mars planet, the star and a friend's head)
 
 `pl_memory` 440x440
+
+## Made in tools/art3d (all 256x256)
+More things for the question games: `it_anchor`, `it_apple`, `it_banana`, `it_bee`, `it_bell`, `it_berry`, `it_bike`, `it_binoc`, `it_bird`, `it_blocks`, `it_book`, `it_broccoli`, `it_brush`, `it_bucket`, `it_bulb`, `it_burger`, `it_bus`, `it_butterfly`, `it_cactus`, `it_cake`, `it_candle`, `it_cap`, `it_car`, `it_carrot`, `it_cherry`, `it_clock`, `it_cloud`, `it_comet`, `it_corn`, `it_crab`, `it_crescent`, `it_crown`, `it_cupcake`, `it_dice`, `it_dino`, `it_donut`, `it_drum`, `it_duck`, `it_earth`, `it_egg`, `it_fish`, `it_flower`, `it_frog`, `it_gift`, `it_grapes`, `it_guitar`, `it_hammer`, `it_hat`, `it_heart`, `it_heli`, `it_hotdog`, `it_key`, `it_kite`, `it_ladybug`, `it_lamp`, `it_lemon`, `it_loupe`, `it_magnet`, `it_melon`, `it_milk`, `it_mug`, `it_mushroom`, `it_octopus`, `it_orange`, `it_owl`, `it_palette`, `it_pear`, `it_pencil`, `it_penguin`, `it_phone`, `it_pig`, `it_popcorn`, `it_puzzle`, `it_robot`, `it_satellite`, `it_scarf`, `it_scissors`, `it_shades`, `it_shoe`, `it_signal`, `it_skate`, `it_snail`, `it_snowman`, `it_sock`, `it_sub`, `it_sun`, `it_teddy`, `it_tent`, `it_top`, `it_tractor`, `it_train`, `it_tree`, `it_trophy`, `it_truck`, `it_trumpet`, `it_turtle`, `it_ufo`, `it_umbrella`, `it_whale`
+
+Turning shapes with a red dot, like `tri`: `sh_arrow`, `sh_dart`, `sh_drop`, `sh_house`, `sh_key`
+
+Space buddies, layers of one size: top (behind), body, mark, eyes, mouth. See js/games/buddy.js.
+
+`mo_body_round_blue`, `mo_body_round_green`, `mo_body_round_orange`, `mo_body_round_pink`, `mo_body_round_violet`, `mo_body_round_yellow`, `mo_body_tall_blue`, `mo_body_tall_green`, `mo_body_tall_orange`, `mo_body_tall_pink`, `mo_body_tall_violet`, `mo_body_tall_yellow`, `mo_body_wide_blue`, `mo_body_wide_green`, `mo_body_wide_orange`, `mo_body_wide_pink`, `mo_body_wide_violet`, `mo_body_wide_yellow`, `mo_eyes_1`, `mo_eyes_2`, `mo_eyes_3`, `mo_eyes_sleepy`, `mo_eyes_wink`, `mo_mark_cheeks`, `mo_mark_freckles`, `mo_mark_spots`, `mo_mark_star`, `mo_mouth_left`, `mo_mouth_o`, `mo_mouth_one`, `mo_mouth_open`, `mo_mouth_right`, `mo_mouth_smile`, `mo_mouth_two`, `mo_top_cap`, `mo_top_ears`, `mo_top_feelers`, `mo_top_hair`, `mo_top_horns`, `mo_top_one`

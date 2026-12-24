@@ -1,0 +1,6 @@
+<!doctype html><script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+import { shoot } from './studio.js'; import { THINGS, SHAPES, BUDDY } from './objects.js';
+window.names = [...Object.keys(THINGS).map((n) => 'it_' + n), ...Object.keys(SHAPES).map((n) => 'sh_' + n), ...Object.keys(BUDDY).map((n) => 'mo_' + n)];
+window.draw = (name) => { const k = name.slice(0, 3), n = name.slice(3); return k === 'it_' ? shoot(...THINGS[n]) : k === 'sh_' ? shoot(SHAPES[n], { turn: [0, 0], fixed: 1.08 }) : shoot(BUDDY[n], { turn: [0, 0], fixed: 1 }); };
+</script>
