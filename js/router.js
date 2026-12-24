@@ -25,7 +25,7 @@ export const bgArt = (bg) => `bg_${bg}_${wide() ? 'w' : 't'}`;
 export async function go(name, params = {}) {
   const my = ++turn;
   hush();
-  const screen = screens[name](params);
+  const screen = await screens[name](params);
   await Promise.race([preload(screen.assets || []), new Promise((r) => setTimeout(r, 2500))]);
   if (my !== turn) { screen.left?.(); return; } // he tapped something else meanwhile
   current?.left?.();
