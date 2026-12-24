@@ -105,10 +105,10 @@ register('site', async ({ id, site }) => {
       line.replaceChildren(feedback(true, text)); autoSay(text);
       const fresh = !p.stamps[s.id];
       if (fresh) { p.stamps[s.id] = today(); ctx.save(); }
-      timer = setTimeout(() => { if (dead) return; reading(); if (fresh) { seal.replaceChildren(sealed()); seal.classList.add('on'); play('win'); } }, 2600);
+      timer = setTimeout(() => { if (dead) return; reading(); if (fresh) { seal.replaceChildren(sealed()); seal.classList.add('on'); play('stamp'); } }, 2600);
       return;
     }
-    box.classList.add('out'); box.append(markTry()); play('stop'); miss++;
+    box.classList.add('out'); box.append(markTry()); play('tryagain'); miss++;
     const hint = miss < 2 ? t('Start at {a}. Jump up to {b}.', { a: said(q.from), b: said(q.to) }) : join(hop()[0], hop().length > 1 ? t('Now count on to {b}.', { b: said(q.to) }) : '');
     if (miss < 2 || q.choices.length - miss > 1) { line.replaceChildren(feedback(false, hint)); autoSay(hint); return; }
     busy = true; // only the right one is left: show how, then a new one

@@ -150,7 +150,7 @@ function budget(q, st, api) {
   function buy(k) {
     if (api.busy()) return;
     const over = spent() + q.items[k].price - q.money;
-    if (over > 0) { play('stop'); api.note(over === q.items[k].price ? t('You spent it all! Tap Add to log.') : t('That is ${n} too much. Try something else, or tap Undo.', { n: over })); return; }
+    if (over > 0) { play('tryagain'); api.note(over === q.items[k].price ? t('You spent it all! Tap Add to log.') : t('That is ${n} too much. Try something else, or tap Undo.', { n: over })); return; }
     st.now.push(k); play('step'); api.save(); draw();
     if (spent() === q.money) api.note(t('Exactly ${n}! Tap Add to log.', { n: q.money }), true); else calmLine();
   }
@@ -158,9 +158,9 @@ function budget(q, st, api) {
   const undo = () => { if (api.busy() || !st.now.length) return; st.now.pop(); api.save(); draw(); calmLine(); };
   function add() {
     if (api.busy()) return;
-    if (spent() !== q.money) { play('stop'); api.note(t('You still have ${n} to spend.', { n: q.money - spent() })); return; }
+    if (spent() !== q.money) { play('tryagain'); api.note(t('You still have ${n} to spend.', { n: q.money - spent() })); return; }
     const way = q.ways.findIndex((x) => same(x, counts()));
-    if (st.found.includes(way)) { play('stop'); st.now = []; api.save(); draw(); api.note(t('You found that one already!')); return; }
+    if (st.found.includes(way)) { play('tryagain'); st.now = []; api.save(); draw(); api.note(t('You found that one already!')); return; }
     st.found.push(way); st.now = []; st.hint = 0;
     const todo = q.ways.length - st.found.length;
     api.save(); draw(st.found.length - 1);

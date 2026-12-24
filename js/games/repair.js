@@ -134,7 +134,7 @@ register('repair', ({ level, help }) => {
     if (to) return settle(d.i, to);
     place(d.i); save();
     const [x0, y0, x1, y1] = q.box, near = at.x > x0 - 1 && at.x < x1 + 1 && at.y > y0 - 1 && at.y < y1 + 1;
-    if (near) { play('stop'); if (++misses % 3 === 0) tell(false, t('It does not fit there. Try Turn or Flip.')); }
+    if (near) { play('tryagain'); if (++misses % 3 === 0) tell(false, t('It does not fit there. Try Turn or Flip.')); }
     return null;
   }
   function settle(i, to) {

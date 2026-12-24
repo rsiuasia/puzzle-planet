@@ -58,11 +58,11 @@ register('trip', ({ to }) => {
     if (first) { p.trips[t.id] = today(); ctx.save(); } // the stamp is his as soon as he lands
     count.textContent = '';
     el.classList.remove('go'); el.classList.add('landed');
-    play('stop');
+    play('land');
     later(calm() ? 0 : 1100, () => { el.classList.add('read'); autoSay(join(title, note)); });
-    later(calm() ? 100 : 1900, () => { seal.classList.add('on'); play(first ? 'win' : 'pick'); });
+    later(calm() ? 100 : 1900, () => { seal.classList.add('on'); play(first ? 'stamp' : 'pick'); });
   }
-  const start = () => { count.textContent = ''; el.classList.add('go'); play('slide'); later(calm() ? 200 : 2600, land); };
+  const start = () => { count.textContent = ''; el.classList.add('go'); play('launch'); later(calm() ? 200 : 2600, land); };
   if (calm()) return { el, assets: [bgArt('space'), 'sp_' + t.id], shown: start, left: () => { dead = true; timers.forEach(clearTimeout); } };
   el.addEventListener('pointerup', () => { if (el.classList.contains('go')) land(); }); // a tap skips the flight
   return {

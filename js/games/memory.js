@@ -93,7 +93,7 @@ register('memory', ({ level, help }) => {
     const i = s.order.indexOf(a), j = s.order.indexOf(b);
     s.order[i] = b; s.order[j] = a; save(); draw();
     if (calm()) { els.forEach((e) => e.classList.add('glow')); later(900, clearGlow); return; }
-    busy = true; play('slide');
+    busy = true; play('flip');
     const runs = els.map((e, x) => {
       const to = e.getBoundingClientRect(), dx = from[x].left - to.left, dy = from[x].top - to.top;
       e.classList.add('moving');
@@ -128,7 +128,7 @@ register('memory', ({ level, help }) => {
       return;
     }
     s.turns++; save(); draw();
-    grid.classList.add('peek'); play('slide');
+    grid.classList.add('peek'); play('flip');
     tell(false, t('Quick look! This costs one turn.'));
     peeking = later(2000, clearPeek);
   }
@@ -136,7 +136,7 @@ register('memory', ({ level, help }) => {
   function friendHint() {
     if (over || busy || closing || open.length) return;
     const set = s.order.filter((k) => group(k) === group(s.order.find((x) => !s.done.includes(group(x)))));
-    set.forEach((k) => nodeOf(k).classList.add('up', 'glow')); play('slide');
+    set.forEach((k) => nodeOf(k).classList.add('up', 'glow')); play('flip');
     const text = t('Look! These belong together. Remember where they are.');
     line.replaceChildren(friendBar(help, text)); autoSay(text);
     busy = true;

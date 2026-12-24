@@ -61,7 +61,7 @@ register('story', async () => {
   bar.querySelector('.title').replaceChildren(title, sub);
   const later = () => { play('tap'); st.later = true; ctx.save(); go('map'); }; // always fine
   const out = (i) => st.out.includes(i);
-  const wrong = (i, text) => { st.out.push(i); play('stop'); ctx.save(); draw(text); autoSay(text); };
+  const wrong = (i, text) => { st.out.push(i); play('tryagain'); ctx.save(); draw(text); autoSay(text); };
   const forward = (text) => { st.step++; st.out = []; play('pick'); ctx.save(); draw(text); autoSay(join(text, right.querySelector('.fask').textContent)); };
 
   function draw(text) {
@@ -85,7 +85,7 @@ register('story', async () => {
       const a = s.help[i];
       if (!a.ok) return wrong(i, words(a.reply));
       p.hearts[f] = Math.min(MOST, hearts(p, f) + 1); p.tales[s.id] = today(); p.talk = { id: s.id, day: today() }; st.done = true;
-      ctx.save(); play('win');
+      ctx.save(); play('heart');
       return go('helped', { id: s.id, k: i });
     };
     return { ask: st.out.length ? words(s.hint) : t('What could you do for {name}?', { name }),

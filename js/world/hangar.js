@@ -43,7 +43,7 @@ function howMany(name, cost, have, done) {
   function check() {
     if (!typed) return;
     if (+typed === need) { play('pick'); d.close(); done(); return; }
-    typed = ''; tries++; draw(); play('stop');
+    typed = ''; tries++; draw(); play('tryagain');
     const ten = Math.ceil(have / 10) * 10;
     if (tries === 1) tell(tr('Not yet. Count up from {have} to {cost}.', { have, cost }));
     else if (tries === 2 && ten > have && ten < cost) tell(tr('{sum}. Now go from {ten} to {cost}.', { sum: `${have} + ${ten - have} = ${ten}`, ten, cost }));

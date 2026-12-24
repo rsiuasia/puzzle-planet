@@ -41,7 +41,7 @@ export function quiz(game, { bg, title, load, make, assets, build }) {
       // after the third one, or when there is no hint left (with 3 answers the last card would give it away).
       miss: (...texts) => {
         const n = (s.st.tries = (s.st.tries || 0) + 1);
-        play('stop');
+        play('tryagain');
         if (texts[n - 1]) put(say(false, texts[n - 1]), texts[n - 1]);
         else s.st.demo = true;
         ctx.save();
