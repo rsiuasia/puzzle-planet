@@ -1,7 +1,7 @@
 // The frame for games with 3 questions in a level: dots, the talking line, tries, help, saving and moving on.
 //
 // A game gives: bg, title, make(level, seed, turn, redo) -> question, assets(question) -> pictures,
-// build(question, st, api) -> { ask, el(line) -> nodes, demo, own (it shows its own question) }. st is saved after every tap, so he can leave and come back.
+// build(question, st, api) -> { label (a line under the title), first (called when it is on the screen), ask, el(line) -> nodes, demo, own (it shows its own question) }. st is saved after every tap, so he can leave and come back.
 import { h, scene, topbar, speaker, feedback, button, img, calm } from '../ui.js';
 import { register, go, bgArt } from '../router.js';
 import { ctx } from '../ctx.js';
@@ -24,7 +24,7 @@ export function quiz(game, { bg, title, load, make, assets, build }) {
     ctx.save(); ctx.remember(game, level);
     let dead = false, over = false, q, view;
     const timers = [], later = (ms, f) => { const t = setTimeout(() => { if (!dead) f(); }, ms); timers.push(t); return t; };
-    const dots = h('div.dots'), body = h(`div.quiz.q-${game}`), line = h('div.qline');
+    const dots = h('div.dots'), label = h('div.qlabel'), body = h(`div.quiz.q-${game}`), line = h('div.qline');
 
     // ---- The line that asks, praises and helps ----
     function put(el, text) { line.replaceChildren(el); if (text) autoSay(text); }
@@ -80,17 +80,19 @@ export function quiz(game, { bg, title, load, make, assets, build }) {
       if (!calm()) body.animate([{ opacity: 0, transform: 'translateY(1.2rem)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
       if (s.st.demo) view.demo(); else if (view.own) line.replaceChildren(); else line.replaceChildren(askEl(view.ask));
       view.start?.();
+      label.textContent = view.label || '';
+      if (started) view.first?.();
       drawDots(false);
       if (started && !s.st.demo) autoSay(view.ask);
     }
     let started = false;
-    const el = scene(bg, 'quizscreen.' + game, topbar(ctx, { title: t(title), sub: dots, back: () => { ctx.remember(null); go('levels', { game }); } }), body);
+    const el = scene(bg, 'quizscreen.' + game, topbar(ctx, { title: t(title), sub: [label, dots], back: () => { ctx.remember(null); go('levels', { game }); } }), body);
     open();
     const pics = new Set();
     for (let t = s.turn; t < TURNS; t++) for (const n of assets(t === s.turn ? q : make(level, s.seed, t, 0))) pics.add(n);
     return {
       el, say: s.st.demo ? '' : view.ask, assets: [bgArt(bg), 'coin', 'full_Hog_happy', ...pics], next: ['bg_moon_w', 'bg_moon_t'],
-      shown: () => { started = true; },
+      shown: () => { started = true; view.first?.(); },
       left: () => { dead = true; timers.forEach(clearTimeout); },
     };
   });

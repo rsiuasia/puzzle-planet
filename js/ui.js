@@ -28,6 +28,7 @@ const PATHS = {
   hint: 'M12 22h8M13 27h6M16 5a8 8 0 0 0-5 14c1 1 1 2 1 3h8c0-1 0-2 1-3a8 8 0 0 0-5-14Z', check: 'M6 17l7 7L26 9',
   U: 'M16 27V6M7 14l9-9 9 9', D: 'M16 5v21M7 18l9 9 9-9', L: 'M27 16H6M14 7l-9 9 9 9', R: 'M5 16h21M18 7l9 9-9 9',
   play: 'M11 6l15 10-15 10Z', lock: 'M8 15h16v12H8ZM11 15v-4a5 5 0 0 1 10 0v4',
+  turn: 'M25 9v7h-7M25 16a10 10 0 1 0-3 8', flip: 'M16 5v22M12 9L4 23h8ZM20 9l8 14h-8Z',
   del: 'M11 7h16v18H11L4 16ZM15 12l8 8M23 12l-8 8',
 };
 const NS = 'http://www.w3.org/2000/svg';
