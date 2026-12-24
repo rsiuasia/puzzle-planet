@@ -158,11 +158,11 @@ input::placeholder { color: #7883B4; opacity: 1; }
 .wide .sky { flex: 1; display: grid; place-items: center; } .wide .skybox { position: relative; width: 110.8rem; height: 55.6rem; }
 .wide .planet { position: absolute; left: calc(var(--x) * .1rem); top: calc(var(--y) * .1rem); width: 22rem; }
 .wide .orb img { width: 23.6rem; height: 23.6rem; margin: -4.9rem -3rem -1.1rem; } .wide .plname { font-size: 2.5rem; margin-top: .2rem; } .wide .plcount { font-size: 1.8rem; }
-.wide .myrocket { position: absolute; left: 72.4rem; top: 12rem; } .wide .myrocket .rocket { width: 11.6rem; } .myrocket .rocket { rotate: 14deg; } .myrocket { animation: float 4s ease-in-out infinite; }
+.wide .myrocket { position: absolute; left: 73rem; top: 19rem; } .wide .myrocket .rocket { width: 11.6rem; } .myrocket .rocket { rotate: 14deg; } .myrocket { animation: float 4s ease-in-out infinite; }
 .wide .dock { align-self: center; width: 94rem; border-radius: 3.6rem; padding: 1.4rem 2rem; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.4rem; }
 .wide .dockb { min-height: 6.6rem; gap: 1.4rem; font-size: 2.3rem; } .dockb .rocket { width: 5.5rem; margin: -.7rem; } .duo img { width: 5rem; height: 5rem; } .duo img + img { width: 5.4rem; height: 5.4rem; margin-left: -1.8rem; }
-.tall .sky { flex: 1; min-height: 0; } .tall .skybox { height: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); justify-items: center; align-content: space-evenly; align-items: center; }
-.tall .planet { width: 17.4rem; } .tall .orb img { width: 10.2rem; height: 10.2rem; margin: -.4rem 0 -.2rem; } .tall .plname { font-size: 1.9rem; } .tall .plcount { font-size: 1.5rem; }
+.tall .sky { flex: 1; min-height: 0; } .tall .skybox { height: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); justify-items: center; align-content: space-evenly; align-items: center; }
+.tall .planet { width: 12rem; } .tall .orb img { width: 10.2rem; height: 10.2rem; margin: -.4rem 0 -.2rem; } .tall .plname { font-size: 1.65rem; white-space: nowrap; } .tall .plcount { font-size: 1.5rem; }
 .tall .myrocket .rocket { width: 8rem; }
 .tall .dock { border-radius: 2.8rem; padding: 1rem .6rem; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .2rem; }
 .tall .dockb { min-height: 6.4rem; flex-direction: column; gap: .2rem; font-size: 1.5rem; } .tall .dockb .rocket { width: 4rem; margin: -.5rem; } .tall .duo img { width: 3.6rem; height: 3.6rem; } .tall .duo img + img { width: 4rem; height: 4rem; }
@@ -325,6 +325,27 @@ input::placeholder { color: #7883B4; opacity: 1; }
 .wide .q-copycat { gap: 2rem; } .wide .crow { display: flex; align-items: center; justify-content: center; gap: 4rem; } .wide .crow .qline { min-height: 8.6rem; } .wide .crow .qline:has(.bar) { flex: 1; } .wide .crow .btn { min-width: 19rem; } .wide .crow:has(.show) .hintb { display: none; }
 .tall .crow { display: contents; } .tall .crow .qline { order: -1; min-height: 6.4rem; } .tall .q-copycat .hintb { flex: none; } .tall .q-copycat:has(.show) .hintb { visibility: hidden; }
 
+/* Memory Planet */
+.mbox { flex: 1; min-height: 0; container-type: size; display: grid; place-items: center; }
+.mgrid { --g: 1.4rem; --c: min((100cqw - var(--g) * (var(--n) - 1)) / var(--n), (100cqh - var(--g) * var(--r)) / var(--r)); display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: var(--g); width: calc(var(--c) * var(--n) + var(--g) * (var(--n) - 1) + 1px); perspective: 120rem; }
+.wide .mgrid { --n: var(--w); --r: var(--wr); } .tall .mgrid { --n: var(--t); --r: var(--tr); --g: 1rem; }
+.mcardb { position: relative; width: var(--c); height: var(--c); container-type: size; }
+/* Each side turns by itself and is hidden when it is away, so a closed card can never show its picture */
+.flip { position: absolute; inset: 0; }
+.mback, .mface { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 18cqw; transition: transform .16s ease-in, visibility 0s .16s; }
+.mback { background: linear-gradient(#5C8FF4, #3458BE); box-shadow: 0 .6rem 0 #233A8C, 0 .9rem 1.4rem rgba(60,18,20,.35); } .mback::before { content: ''; position: absolute; inset: 7cqw; border: 4cqw solid var(--gold); border-radius: 12cqw; } .mback img { width: 52cqw; height: 52cqw; }
+.mface { transform: perspective(90rem) rotateY(-90deg); visibility: hidden; background: linear-gradient(#FFF, #ECF1FF); box-shadow: 0 .6rem 0 var(--edge), 0 .9rem 1.4rem rgba(60,18,20,.35); color: var(--navy); } .mface > img { width: 84cqw; height: 84cqw; object-fit: contain; } .mface .dark { filter: brightness(0); opacity: .78; }
+.mship { position: relative; height: 98cqh; aspect-ratio: 420 / 588; } .mship img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mnum { font-size: min(46cqw, calc(158cqw / var(--len))); font-weight: 700; white-space: nowrap; } .mword { font-size: min(27cqw, calc(142cqw / var(--len))); line-height: 1.1; word-spacing: 100vw; font-weight: 700; text-align: center; }
+:is(.up, .peek .mcardb) .mback { transform: perspective(90rem) rotateY(90deg); visibility: hidden; } :is(.up, .peek .mcardb) .mface { transform: none; visibility: visible; transition: transform .2s .16s ease-out, visibility 0s .16s; }
+.mcardb:not(.up) .mback { transition: transform .2s .16s ease-out, visibility 0s .16s; }
+.got .mface { background: #D9F7EF; box-shadow: 0 .6rem 0 #1F9A8B, inset 0 0 0 .4rem var(--teal); } .got { animation: pop .4s .15s; }
+.glow .mback { box-shadow: 0 0 0 .6rem #FFF, 0 0 3rem 1.2rem var(--gold); } .moving { z-index: 5; } .moving .mback { box-shadow: 0 0 0 .5rem #FFF, 0 1.4rem 2.4rem rgba(60,18,20,.5); }
+ .won .got { animation: pop .5s; }
+.memory .count { align-items: center; gap: 2.4rem; font-size: 2rem; }
+.wide .mrow { display: flex; align-items: center; justify-content: center; gap: 3rem; min-height: 8.6rem; } .wide .memory .stage { gap: 1.8rem; } .wide .mrow .qline { flex: 1; } .wide .mrow .ask { justify-content: flex-start; } .wide .mrow .btn { min-width: 17rem; }
+.tall .mrow { display: contents; } .tall .mrow .qline { order: -1; min-height: 6.6rem; } .tall .memory .stage { gap: 1.2rem; } .tall .memory .top { order: -2; } .tall .memory .hintb { flex: none; } .tall .memory .count { justify-content: space-between; }
+
 /* My rocket */
 .powercard, .prow2, .powerbar { display: flex; text-align: left; font-weight: 600; color: var(--navy); } .powercard { flex-direction: column; gap: .8rem; } .pline { display: flex; justify-content: space-between; gap: 1rem; white-space: nowrap; }
 .powercard .track, .powerbar .track, .buy .track { display: block; border-radius: 1.3rem; }
@@ -423,12 +444,12 @@ input[type=checkbox] { width: 3rem; height: 3rem; margin: 0; accent-color: var(-
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; } .btn { transition: none; } }
 
 /* The map fits on every phone */
-.tall .map .stage { gap: 1rem; } .tall .orb img { width: 9.6rem; height: 9.6rem; margin: 0 0 -.3rem; } .tall .dockb { min-height: 6rem; } .tall .dock { padding: .8rem .6rem; }
+.tall .map .stage { gap: 1rem; } .tall .orb img { width: 11.6rem; height: 11.6rem; margin: 0 0 -.3rem; } .tall .dockb { min-height: 6rem; } .tall .dock { padding: .8rem .6rem; }
 
 /* Shorter tall screens: iPhone SE, iPad upright */
 @media (min-aspect-ratio: 1/2) {
   .tall .top { row-gap: .9rem; }
-  .tall .orb img { width: 7.6rem; height: 7.6rem; } .tall .myrocket .rocket { width: 6.4rem; }
+  .tall .orb img { width: 10.4rem; height: 10.4rem; } .tall .myrocket .rocket { width: 6.4rem; }
   .tall .n2 .whoart .hog, .tall .n1 .whoart .hog { width: 13.4rem; margin: 0 0 -1.2rem -.6rem; } .tall .n2 .whoart .rov { width: 12.4rem; }
   .tall .lvhead img { width: 6.6rem; height: 6.6rem; } .tall .lvgrid { row-gap: 1.05rem; } .tall .levels .stage { gap: 1rem; }
   .tall .done .hog { width: 11.4rem; margin: -1.4rem auto -1.6rem; } .tall .done h1 { font-size: 3.8rem; } .tall .dcol { gap: 1.2rem; }
@@ -439,6 +460,7 @@ input[type=checkbox] { width: 3rem; height: 3rem; margin: 0; accent-color: var(-
   .tall .wpic { width: 7.4rem; height: 6.8rem; } .tall .wpic img { width: 6.8rem; } .tall .wpic .saturn { width: 8.6rem; } .tall .space .stage { gap: 1rem; }
   .tall .upgrades { gap: .8rem; } .tall .upc { padding: .5rem 1.4rem; } .tall .upic, .tall .upic img { width: 4.6rem; height: 4.6rem; } .tall .engine .stage { gap: 1rem; } .tall .buy { padding: 1rem 1.4rem; gap: .7rem; }
   .tall:lang(zh-Hant) .create .form :is(label span, legend) { line-height: 1.15; margin-bottom: .2rem; } .tall:lang(zh-Hant) .create .form { padding-top: 1rem; padding-bottom: 1rem; }
+  .tall .memory .stage { gap: .8rem; } .tall .mgrid { --g: .8rem; } .tall .memory .qline { min-height: 6rem; } .tall .memory .count { order: 3; position: absolute; left: 2rem; bottom: 2.2rem; min-height: 5.4rem; padding: 0; gap: 2rem; } .tall .memory .hintb { order: 4; align-self: flex-end; width: 15rem; min-height: 5.4rem; }
   .tall .quiz { gap: 1rem; } .tall .friends img { width: 5.6rem; } .tall .q-signal .signals { gap: 1.2rem; padding: 1.4rem 1rem; }
   .tall .slide .play { gap: 1rem; } .tall .slide .side { gap: 1rem; } .tall .slide .mfoot { min-height: 6.6rem; } .tall .slide .saycard { min-height: 6.4rem; } .tall .slide .side { grid-template-columns: 1fr 1.25fr 1fr; } .tall .slide .side .btn { min-height: 5.6rem; font-size: 1.8rem; padding: 0 .4rem; gap: .6rem; } .tall .slide .again { grid-column: auto; order: 0; } .tall .slide .undo { order: 0; } .tall .slide .hintb { order: 1; } .tall .slide .mfoot { order: 3; } .tall .count { padding-top: .9rem; }
 }

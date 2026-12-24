@@ -18,6 +18,7 @@ import './games/slide.js';
 import './games/signal.js';
 import './games/lineup.js';
 import './games/copycat.js';
+import './games/memory.js';
 import { t, setLang } from './i18n.js';
 
 const root = document.documentElement;

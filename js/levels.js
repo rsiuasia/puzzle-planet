@@ -1,4 +1,4 @@
-// The 7 games. `ready` turns a game on. x and y are its place on the wide star map.
+// The 8 games. `ready` turns a game on. x and y are its place on the wide star map.
 import { mazeSpec } from './games/maze.gen.js';
 import { slideSpec } from './games/slide.gen.js';
 import { t } from './i18n.js';
@@ -23,13 +23,16 @@ const SIGNAL_NEXT = [[5, 'patterns and counting'], [10, 'things that turn'], [15
 const LINEUP_NEXT = [[5, 'colors and shapes'], [11, 'what they are'], [17, 'what they do'], [24, 'numbers'], [30, 'two rules at once']];
 const COPYCAT_NEXT = [[2, 'find the odd one'], [5, '9 look-alikes'], [13, '12 look-alikes'], [23, 'two are different'], [30, 'three are different']];
 
+const MEMORY_NEXT = [[4, 'remember the pairs'], [8, 'pictures and shadows'], [12, 'look-alikes'], [14, 'pictures and words'], [16, 'sums and answers'], [20, 'three of a kind'], [24, 'cards that trade places'], [30, 'for memory masters']];
+
 export const GAMES = [
   { id: 'maze', name: 'Maze Moon', bg: 'maze', friend: 'Zoe', x: 0, y: 14, ready: true, count: ['{n} maze solved', '{n} mazes solved'], about: mazeNext },
-  { id: 'slide', name: 'Ice Slide', bg: 'ice', friend: 'Pluto', x: 262, y: 168, ready: true, count: ['{n} puzzle solved', '{n} puzzles solved'], about: (l) => t(SLIDE_NEXT[slideSpec(l).kind]) },
-  { id: 'signal', name: 'Signal Station', bg: 'signal', friend: 'Mona', x: 20, y: 308, ready: true, count: SETS, about: band(SIGNAL_NEXT) },
-  { id: 'lineup', name: 'Alien Lineup', bg: 'green', friend: 'Elena', x: 850, y: 34, ready: true, count: SETS, about: band(LINEUP_NEXT) },
-  { id: 'copycat', name: 'Copycat Comet', bg: 'comet', friend: 'Isaac', x: 444, y: 26, ready: true, count: SETS, about: band(COPYCAT_NEXT) },
-  { id: 'repair', name: 'Rocket Repair', bg: 'dock', friend: 'Hazel', x: 560, y: 288 },
-  { id: 'shop', name: 'Space Shop', bg: 'shop', friend: 'Ryan', x: 860, y: 302 },
+  { id: 'slide', name: 'Ice Slide', bg: 'ice', friend: 'Pluto', x: 226, y: 30, ready: true, count: ['{n} puzzle solved', '{n} puzzles solved'], about: (l) => t(SLIDE_NEXT[slideSpec(l).kind]) },
+  { id: 'signal', name: 'Signal Station', bg: 'signal', friend: 'Mona', x: 14, y: 304, ready: true, count: SETS, about: band(SIGNAL_NEXT) },
+  { id: 'lineup', name: 'Alien Lineup', bg: 'green', friend: 'Elena', x: 882, y: 26, ready: true, count: SETS, about: band(LINEUP_NEXT) },
+  { id: 'copycat', name: 'Copycat Comet', bg: 'comet', friend: 'Isaac', x: 456, y: 8, ready: true, count: SETS, about: band(COPYCAT_NEXT) },
+  { id: 'memory', name: 'Memory Planet', bg: 'mars', x: 246, y: 306, ready: true, count: SETS, about: band(MEMORY_NEXT) },
+  { id: 'repair', name: 'Rocket Repair', bg: 'dock', friend: 'Hazel', x: 476, y: 296 },
+  { id: 'shop', name: 'Space Shop', bg: 'shop', friend: 'Ryan', x: 872, y: 304 },
 ];
 export const gameOf = (id) => GAMES.find((g) => g.id === id);

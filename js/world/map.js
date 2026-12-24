@@ -26,7 +26,7 @@ register('map', () => {
   };
 });
 
-const SOON = { maze: ['rover', 'gem', 'head_Zoe_happy'], slide: ['rock_ice_1', 'rock_ice_2', 'rock_ice_3', 'rover', 'gem', 'head_Pluto_happy'], signal: ['head_Mona_happy', 'tri'], lineup: ['full_Elena_happy'], copycat: ['cc_cat', 'cc_alien'] };
+const SOON = { maze: ['rover', 'gem', 'head_Zoe_happy'], slide: ['rock_ice_1', 'rock_ice_2', 'rock_ice_3', 'rover', 'gem', 'head_Pluto_happy'], signal: ['head_Mona_happy', 'tri'], lineup: ['full_Elena_happy'], copycat: ['cc_cat', 'cc_alien'], memory: ['it_star'] };
 export const nextLevel = (p, game) => openLevels(p, game)[0] || 30;
 
 register('levels', ({ game }) => {
