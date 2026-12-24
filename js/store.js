@@ -38,6 +38,7 @@ export function tidyPlayer(raw) {
   }
   const rocket = obj(p.rocket), part = (k) => Math.round(num(rocket[k], 1, 5, 1));
   const days = (o) => Object.fromEntries(Object.entries(obj(o)).filter(([k, d]) => /^\w+$/.test(k) && /^\d{4}-\d\d-\d\d$/.test(d)));
+  const whole = (v, hi) => Math.floor(num(v, 0, hi, 0)), h = obj(p.help), day = (d) => /^\d{4}-\d\d-\d\d$/.test(d);
   return {
     ...p,
     name: text(p.name, 14, 'Explorer'),
@@ -52,6 +53,10 @@ export function tidyPlayer(raw) {
     bank: tidyVault(p.bank), // coins in the Space Bank, or null
     visits: days(p.visits), // country: day of the first visit
     stamps: days(p.stamps), // place: day he answered its question
+    hearts: Object.fromEntries(FRIENDS.map((f) => [f, whole(obj(p.hearts)[f], 5)]).filter(([, n]) => n)), // friend: 1 to 5
+    asked: days(p.asked), tales: days(p.tales), waves: days(p.waves), // story: the last day it came up, he helped, the friend thanked him
+    help: typeof h.id === 'string' && day(h.day) ? { id: h.id, day: h.day, step: whole(h.step, 2), told: whole(h.told, 2), out: Array.isArray(h.out) ? h.out.filter((i) => [0, 1, 2, 3].includes(i)) : [], done: !!h.done, later: !!h.later } : null, // who needs help now
+    talk: typeof obj(p.talk).id === 'string' && day(p.talk.day) ? { id: p.talk.id, day: p.talk.day } : null, // the story for "Talk about it"
     trips: Object.fromEntries(Object.entries(obj(p.trips)).filter(([k, d]) => ['moon', 'mars', 'jupiter', 'saturn', 'neptune'].includes(k) && /^\d{4}-\d\d-\d\d$/.test(d))), // place: day of the first landing
   };
 }

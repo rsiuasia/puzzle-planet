@@ -1,0 +1,438 @@
+[
+ {
+  "id": "isaac_cone",
+  "friend": "Isaac",
+  "feeling": "sad",
+  "title": ["Isaac is sad", "Isaac 很難過"],
+  "look": ["Isaac dropped his ice cone.", "Isaac 的冰淇淋掉在地上了。"],
+  "ask": [
+   { "text": ["What happened?", "發生什麼事了？"], "kind": true, "reply": ["It was my favorite, and I only had one bite.", "那是我最喜歡的口味，我才吃了一口。"] },
+   { "text": ["Are you okay?", "你還好嗎？"], "kind": true, "reply": ["I feel sad. It fell so fast.", "我好難過。它一下子就掉了。"] },
+   { "text": ["Why didn't you hold it better?", "你怎麼沒拿好呢？"], "kind": false, "reply": ["I tried to. Now I feel worse.", "我有小心拿。你這樣說，我更難過了。"] }
+  ],
+  "help": [
+   { "text": ["Share my ice cone", "分他吃我的冰淇淋"], "pic": "it_cone", "ok": true, "reply": ["You shared with me! It tastes even better together.", "你分給我吃！一起吃更好吃。"] },
+   { "text": ["Sit with him", "陪他坐一下"], "pic": "sit", "ok": true, "reply": ["Thank you for sitting with me. The sad feeling is getting smaller.", "謝謝你陪我坐。我沒那麼難過了。"] },
+   { "text": ["Help him clean up", "幫他一起清理"], "pic": "clean", "ok": true, "reply": ["We cleaned it up together. Thank you!", "我們一起清乾淨了。謝謝你！"] },
+   { "text": ["Tell him to stop crying", "叫他不要哭"], "pic": "shout", "ok": false, "reply": ["I can't stop yet. I'm still sad.", "我還停不下來。我還是很難過。"] }
+  ],
+  "hint": ["What helps a sad friend?", "朋友難過時，什麼會有幫助？"],
+  "back": ["You were there when my ice cone fell.", "我的冰淇淋掉了的時候，有你在。"],
+  "end": ["Isaac feels better", "Isaac 好多了"],
+  "talk": ["Isaac lost something he liked. Ask: \"What helps you when you are sad?\"", "Isaac 失去了喜歡的東西。可以問：「你難過的時候，什麼會讓你好一點？」"]
+ },
+ {
+  "id": "elena_sick",
+  "friend": "Elena",
+  "feeling": "sick",
+  "title": ["Elena is sick", "Elena 生病了"],
+  "look": ["Elena has an ice bag on her head today.", "Elena 今天頭上放著冰袋。"],
+  "ask": [
+   { "text": ["How do you feel?", "你覺得怎麼樣？"], "kind": true, "reply": ["My tummy hurts, and I feel tired.", "我肚子痛，也覺得好累。"] },
+   { "text": ["Did you sleep well?", "你睡得好嗎？"], "kind": true, "reply": ["Not much. I'm so tired.", "沒睡多少。我好累。"] },
+   { "text": ["Will you come and play?", "你要來玩嗎？"], "kind": false, "reply": ["I want to, but my tummy hurts.", "我想去，可是我肚子痛。"] }
+  ],
+  "help": [
+   { "text": ["Bring warm soup", "端熱湯給她"], "pic": "soup", "ok": true, "reply": ["That feels warm. You stayed with me when I was sick.", "好溫暖。我生病的時候，你陪著我。"] },
+   { "text": ["Make her a card", "做一張卡片給她"], "pic": "card", "ok": true, "reply": ["I will put your card next to my bed.", "我要把你的卡片放在床邊。"] },
+   { "text": ["Read to her quietly", "小聲讀故事給她聽"], "pic": "book", "ok": true, "reply": ["Your voice is so calm. I'm getting sleepy.", "你的聲音好溫柔。我想睡了。"] },
+   { "text": ["Ask her to come and play", "找她出來玩"], "pic": "ball", "ok": false, "reply": ["I want to play, but I'm too tired.", "我想玩，可是我太累了。"] }
+  ],
+  "hint": ["What helps a tired friend?", "朋友很累時，什麼會有幫助？"],
+  "back": ["You looked after me when I was sick.", "我生病的時候，你照顧了我。"],
+  "end": ["Elena feels better", "Elena 好多了"],
+  "talk": ["Elena was sick. Ask: \"When you feel sick, what helps you?\"", "Elena 生病了。可以問：「你生病的時候，什麼會讓你舒服一點？」"]
+ },
+ {
+  "id": "ryan_rover",
+  "friend": "Ryan",
+  "feeling": "gift",
+  "title": ["Ryan needs help", "Ryan 需要幫忙"],
+  "look": ["My rover broke. I can't get home tonight.", "我的探測車壞了，今晚回不了家。"],
+  "coins": true,
+  "give": ["Give {n} coins", "給 {n} 枚金幣"],
+  "yes": ["Ryan gets home tonight", "Ryan 今晚可以回家"],
+  "no": ["Ryan will ask someone else", "Ryan 會問別人"],
+  "gave": ["You gave up {n} coins so Ryan could get home. Ryan is warm and safe tonight.", "你給了 {n} 枚金幣，讓 Ryan 可以回家。Ryan 今晚又溫暖又安全。"],
+  "kept": ["Hazel fixed the rover with Ryan. Ryan is home, and you still have your coins. Everyone is fine.", "Hazel 和 Ryan 一起修好了探測車。Ryan 回到家了，你的金幣也還在。大家都很好。"],
+  "end": ["Ryan is home", "Ryan 到家了"],
+  "talk": ["Ryan asked for coins to get home. Both answers were okay. Ask: \"How did you decide?\"", "Ryan 需要金幣才能回家。兩種選擇都可以。可以問：「你是怎麼決定的？」"]
+ },
+ {
+  "id": "mona_tower",
+  "friend": "Mona",
+  "feeling": "angry",
+  "title": ["Mona is angry", "Mona 很生氣"],
+  "look": ["Someone knocked over Mona's block tower. Mona is stomping her feet.", "有人撞倒了 Mona 的積木塔。Mona 氣得跺腳。"],
+  "ask": [
+   { "text": ["Do you want some space first?", "你想先靜一靜嗎？"], "kind": true, "reply": ["Yes. I'm too angry to talk. ... Okay, now I'm ready. It took me all morning!", "好。我現在太生氣了，不想說話。……好了，我可以說了。我蓋了一整個早上！"] },
+   { "text": ["Can I hear about it when you are ready?", "等你準備好，可以說給我聽嗎？"], "kind": true, "reply": ["Give me a minute. ... Okay. I was almost done, and then it fell.", "等我一下。……好了。我快蓋好了，它就倒了。"] },
+   { "text": ["Why are you so loud?", "你怎麼這麼大聲？"], "kind": false, "reply": ["Because I'm angry! Please don't say that.", "因為我很生氣！請不要這樣說。"] }
+  ],
+  "help": [
+   { "text": ["Give her space, then listen", "先讓她靜一靜，再聽她說"], "pic": "it_watch", "ok": true, "reply": ["You waited for me. Now my angry feeling is smaller.", "你等了我。我現在沒那麼生氣了。"] },
+   { "text": ["Take slow breaths together", "一起慢慢深呼吸"], "pic": "breathe", "ok": true, "reply": ["Phew. That helped my hands and feet calm down.", "呼。我的手腳都放鬆了。"] },
+   { "text": ["Ask if she wants help to build", "問她要不要一起重蓋"], "pic": "blocks", "ok": true, "reply": ["Yes! This one is even taller.", "好啊！這次蓋得更高了。"] },
+   { "text": ["Say it was her fault", "說是她自己的錯"], "pic": "point", "ok": false, "reply": ["It was not. I need a friend right now.", "才不是。我現在需要的是朋友。"] }
+  ],
+  "hint": ["What helps an angry friend? First, a little space.", "朋友生氣時，什麼會有幫助？先給一點空間。"],
+  "back": ["You waited for me when I was angry.", "我生氣的時候，你願意等我。"],
+  "end": ["Mona is calm again", "Mona 平靜下來了"],
+  "talk": ["Mona was very angry. Ask: \"Where do you feel anger in your body? What helps it get smaller?\"", "Mona 非常生氣。可以問：「生氣的時候，你的身體有什麼感覺？怎麼做會好一點？」"]
+ },
+ {
+  "id": "zoe_map",
+  "friend": "Zoe",
+  "feeling": "sad",
+  "title": ["Zoe is sad", "Zoe 很難過"],
+  "look": ["Zoe can't find her star map.", "Zoe 找不到她的星空地圖。"],
+  "ask": [
+   { "text": ["Where did you see it last?", "你最後在哪裡看到它？"], "kind": true, "reply": ["By the big crater, I think. I drew it all by myself.", "好像在大隕石坑旁邊。那是我自己畫的。"] },
+   { "text": ["Is it a special map?", "那張地圖很特別嗎？"], "kind": true, "reply": ["Yes. It took me a whole week to draw.", "對，我畫了整整一個星期。"] },
+   { "text": ["Do you always lose things?", "你怎麼老是弄丟東西？"], "kind": false, "reply": ["No. That hurts my feelings.", "才沒有。你這樣說讓我很受傷。"] }
+  ],
+  "help": [
+   { "text": ["Look for it together", "一起去找"], "pic": "it_map", "ok": true, "reply": ["We found it! It was under a moon rock.", "找到了！它在月球石頭下面。"] },
+   { "text": ["Draw a new one with her", "陪她畫一張新的"], "pic": "pencil", "ok": true, "reply": ["Our new map has your stars on it too. I love it.", "新地圖上也有你畫的星星，我好喜歡。"] },
+   { "text": ["Listen to her", "聽她說"], "pic": "listen", "ok": true, "reply": ["Thank you for listening. Now I remember where I was!", "謝謝你聽我說。我想起來我去過哪裡了！"] },
+   { "text": ["Say it is only paper", "說那只是一張紙"], "pic": "paper", "ok": false, "reply": ["It is more than paper to me. I worked hard on it.", "對我來說不只是紙。我很用心畫的。"] }
+  ],
+  "hint": ["What helps when something special is lost?", "重要的東西不見了，什麼會有幫助？"],
+  "back": ["You helped me with my map.", "你幫過我找地圖。"],
+  "end": ["Zoe feels better", "Zoe 好多了"],
+  "talk": ["Zoe lost something special. Ask: \"What is special to you? Who would help you look?\"", "Zoe 弄丟了重要的東西。可以問：「什麼東西對你很特別？誰會幫你找？」"]
+ },
+ {
+  "id": "hazel_paint",
+  "friend": "Hazel",
+  "feeling": "angry",
+  "title": ["Hazel is angry", "Hazel 很生氣"],
+  "look": ["Paint spilled on the rocket plan Hazel drew. Hazel threw the brush down.", "顏料灑在 Hazel 畫的火箭圖上。Hazel 把畫筆丟在地上。"],
+  "ask": [
+   { "text": ["Do you want some quiet time first?", "你想先安靜一下嗎？"], "kind": true, "reply": ["Yes. ... Okay. I worked so hard on that plan.", "好。……好了。那張圖我畫得很用心。"] },
+   { "text": ["Do you want to tell me about it?", "你想跟我說說嗎？"], "kind": true, "reply": ["In a minute. ... It was for tomorrow. Now it is blue all over.", "等一下。……那是明天要用的，現在整張都變藍色了。"] },
+   { "text": ["Why did you throw the brush?", "你為什麼丟畫筆？"], "kind": false, "reply": ["I was too angry. I don't want to talk about that now.", "我太生氣了。我現在不想說這個。"] }
+  ],
+  "help": [
+   { "text": ["Wait nearby, then listen", "在旁邊等，再聽 Hazel 說"], "pic": "it_watch", "ok": true, "reply": ["You waited, and then you listened. That helped a lot.", "你先等我，再聽我說。這樣很有幫助。"] },
+   { "text": ["Clean up the paint together", "一起擦掉顏料"], "pic": "clean", "ok": true, "reply": ["Look, the rocket is still there under the blue!", "你看，藍色下面的火箭還在！"] },
+   { "text": ["Bring a clean sheet of paper", "拿一張乾淨的紙"], "pic": "paper", "ok": true, "reply": ["A fresh start. My new plan is even better.", "重新開始。新的圖畫得更好了。"] },
+   { "text": ["Laugh at the blue plan", "笑那張藍色的圖"], "pic": "face_happy", "ok": false, "reply": ["It is not funny to me yet.", "我現在還不覺得好笑。"] }
+  ],
+  "hint": ["What helps an angry friend? First, a little time.", "朋友生氣時，什麼會有幫助？先給一點時間。"],
+  "back": ["You helped me when paint spilled on my plan.", "顏料灑在圖上的時候，你幫了我。"],
+  "end": ["Hazel is calm again", "Hazel 平靜下來了"],
+  "talk": ["Hazel threw a brush when angry. Ask: \"What can you do with your hands when you are very angry?\"", "Hazel 生氣時丟了畫筆。可以問：「非常生氣的時候，你的手可以做什麼？」"]
+ },
+ {
+  "id": "pluto_dark",
+  "friend": "Pluto",
+  "feeling": "scared",
+  "title": ["Pluto is scared", "Pluto 很害怕"],
+  "look": ["The lights went out in the ice cave. Pluto does not want to move.", "冰洞裡的燈熄了。Pluto 不敢動。"],
+  "ask": [
+   { "text": ["Are you okay? I'm right here.", "你還好嗎？我就在這裡。"], "kind": true, "reply": ["Beep. I can't see the way out.", "嗶。我看不到出去的路。"] },
+   { "text": ["What would help you?", "怎麼做會有幫助？"], "kind": true, "reply": ["A light. And a friend next to me.", "一盞燈，還有一個朋友在旁邊。"] },
+   { "text": ["Robots can't be scared, can they?", "機器人不會害怕吧？"], "kind": false, "reply": ["This robot can. Beep.", "我這個機器人會。嗶。"] }
+  ],
+  "help": [
+   { "text": ["Shine my flashlight", "用我的手電筒照亮"], "pic": "it_torch", "ok": true, "reply": ["I can see the way now. Beep beep!", "我看到路了。嗶嗶！"] },
+   { "text": ["Walk out together, step by step", "一步一步一起走出去"], "pic": "it_boots", "ok": true, "reply": ["One step, two steps... We are out!", "一步、兩步……我們出來了！"] },
+   { "text": ["Call a grown-up for help", "請大人來幫忙"], "pic": "grownup", "ok": true, "reply": ["The grown-up turned the lights on again. Smart!", "大人把燈打開了。真聰明！"] },
+   { "text": ["Hide and say boo", "躲起來嚇他"], "pic": "ghost", "ok": false, "reply": ["Beep! That made it worse. Please don't.", "嗶！這樣更可怕。請不要這樣。"] }
+  ],
+  "hint": ["What helps when it is dark?", "很暗的時候，什麼會有幫助？"],
+  "back": ["You helped me out of the dark cave.", "你幫我走出了黑黑的冰洞。"],
+  "end": ["Pluto feels safe", "Pluto 覺得安全了"],
+  "talk": ["Pluto was scared in the dark. Ask: \"What is a good plan if the lights go out at home?\"", "Pluto 怕黑。可以問：「如果家裡停電，我們可以怎麼做？」"]
+ },
+ {
+  "id": "ryan_line",
+  "friend": "Ryan",
+  "feeling": "angry",
+  "title": ["Ryan is angry", "Ryan 很生氣"],
+  "look": ["Someone took a cookie from Ryan's shop and did not pay. Ryan's face is red.", "有人從 Ryan 的商店拿了餅乾沒有付錢。Ryan 的臉都紅了。"],
+  "ask": [
+   { "text": ["Do you want a minute alone?", "你想自己靜一下嗎？"], "kind": true, "reply": ["Yes, please. ... Thanks. I baked those cookies for everyone.", "好，拜託。……謝謝。那些餅乾是我烤給大家的。"] },
+   { "text": ["What made you angry?", "什麼事讓你生氣？"], "kind": true, "reply": ["Nobody asked me first. That is not fair.", "沒有人先問我。這樣不公平。"] },
+   { "text": ["It is only a cookie. Why are you angry?", "不過是一片餅乾，你氣什麼？"], "kind": false, "reply": ["It matters to me. Please listen first.", "我很在乎。請先聽我說。"] }
+  ],
+  "help": [
+   { "text": ["Give Ryan space, then listen", "先讓 Ryan 靜一靜，再聽他說"], "pic": "listen", "ok": true, "reply": ["You listened to all of it. I feel calmer.", "你全部聽完了。我平靜多了。"] },
+   { "text": ["Help make a \"Please ask first\" sign", "幫忙做「請先問我」的牌子"], "pic": "sign", "ok": true, "reply": ["What a good sign! Now everyone knows.", "這個牌子真好！現在大家都知道了。"] },
+   { "text": ["Get a drink of water for Ryan", "倒一杯水給 Ryan"], "pic": "water", "ok": true, "reply": ["Gulp. That cooled me down.", "咕嚕。我冷靜下來了。"] },
+   { "text": ["Shout at everyone with Ryan", "跟 Ryan 一起對大家大叫"], "pic": "shout", "ok": false, "reply": ["Shouting makes me more angry. Let's stop.", "大叫讓我更生氣。我們停下來吧。"] }
+  ],
+  "hint": ["What helps an angry friend calm down?", "朋友生氣時，什麼能讓他冷靜下來？"],
+  "back": ["You listened to me when I was angry.", "我生氣的時候，你聽我說。"],
+  "end": ["Ryan is calm again", "Ryan 平靜下來了"],
+  "talk": ["Ryan was angry because something was not fair. Ask: \"What can you say when something is not fair?\"", "Ryan 因為不公平而生氣。可以問：「遇到不公平的事，你可以怎麼說？」"]
+ },
+ {
+  "id": "isaac_game",
+  "friend": "Isaac",
+  "feeling": "left",
+  "title": ["Isaac feels left out", "Isaac 覺得被冷落"],
+  "look": ["Everyone is playing ball. Nobody asked Isaac to play.", "大家都在玩球，沒有人找 Isaac 一起玩。"],
+  "ask": [
+   { "text": ["Do you want to play too?", "你也想玩嗎？"], "kind": true, "reply": ["Yes, but I don't know how to ask.", "想，可是我不知道怎麼開口。"] },
+   { "text": ["How long have you been here?", "你在這裡多久了？"], "kind": true, "reply": ["A long time. I thought they forgot me.", "很久了。我以為他們忘記我了。"] },
+   { "text": ["Why don't you just go away?", "你怎麼不走開呢？"], "kind": false, "reply": ["That makes me feel more alone.", "這樣說，我覺得更孤單了。"] }
+  ],
+  "help": [
+   { "text": ["Ask him to play with me", "找他跟我一起玩"], "pic": "ball", "ok": true, "reply": ["You asked me! Let's play!", "你找我玩耶！我們一起玩吧！"] },
+   { "text": ["Go and ask the others together", "陪他一起去問大家"], "pic": "sit", "ok": true, "reply": ["It was easier with you next to me. They said yes!", "有你在旁邊，開口就容易多了。他們說好！"] },
+   { "text": ["Make room for one more player", "多加一個位子給他"], "pic": "room", "ok": true, "reply": ["Now there is a place for me too.", "現在也有我的位子了。"] },
+   { "text": ["Tell him nobody saw him", "跟他說沒有人看到他"], "pic": "point", "ok": false, "reply": ["Oh. I still want to play.", "喔。可是我還是想玩。"] }
+  ],
+  "hint": ["What helps a friend who feels left out?", "朋友覺得被冷落時，什麼會有幫助？"],
+  "back": ["You helped me join the game.", "你幫我一起加入了遊戲。"],
+  "end": ["Isaac is playing too", "Isaac 也一起玩了"],
+  "talk": ["Isaac wanted to join a game. Ask: \"How can you ask to join? How can you invite someone?\"", "Isaac 想加入遊戲。可以問：「想加入時可以怎麼說？怎麼邀請別人一起玩？」"]
+ },
+ {
+  "id": "elena_telescope",
+  "friend": "Elena",
+  "feeling": "gift",
+  "title": ["Elena needs help", "Elena 需要幫忙"],
+  "look": ["The comet comes tonight, but the glass in my telescope broke.", "今晚彗星要來，可是我的望遠鏡鏡片破了。"],
+  "coins": true,
+  "give": ["Give {n} coins", "給 {n} 枚金幣"],
+  "yes": ["Elena sees the comet at home tonight", "Elena 今晚在家看彗星"],
+  "no": ["Elena will ask someone else", "Elena 會問別人"],
+  "gave": ["You gave up {n} coins for new glass. Elena saw the comet's long tail tonight.", "你給了 {n} 枚金幣換新鏡片。Elena 今晚看到了彗星長長的尾巴。"],
+  "kept": ["Zoe shared her telescope. Elena saw the comet, and you still have your coins. Everyone is fine.", "Zoe 把望遠鏡借給她一起看。Elena 看到了彗星，你的金幣也還在。大家都很好。"],
+  "end": ["Elena saw the comet", "Elena 看到彗星了"],
+  "talk": ["Elena needed new glass for her telescope. Both answers were okay. Ask: \"When is it hard to share? When is it easy?\"", "Elena 需要新的鏡片。兩種選擇都可以。可以問：「什麼時候很難分享？什麼時候很容易？」"]
+ },
+ {
+  "id": "elena_stage",
+  "friend": "Elena",
+  "feeling": "scared",
+  "title": ["Elena is scared", "Elena 很害怕"],
+  "look": ["Tonight Elena will sing for everyone. Her hands are shaking.", "今晚 Elena 要唱歌給大家聽。她的手在發抖。"],
+  "ask": [
+   { "text": ["What are you worried about?", "你在擔心什麼？"], "kind": true, "reply": ["What if I forget the words?", "如果我忘記歌詞怎麼辦？"] },
+   { "text": ["Do you want to practice with me?", "要不要跟我一起練習？"], "kind": true, "reply": ["Maybe. My tummy feels funny when I think of the stage.", "也許好。一想到舞台，我的肚子就怪怪的。"] },
+   { "text": ["What if everyone laughs?", "如果大家都笑你呢？"], "kind": false, "reply": ["Oh no. Now I'm more scared.", "糟糕。我更害怕了。"] }
+  ],
+  "help": [
+   { "text": ["Practice the song together", "一起練習這首歌"], "pic": "note", "ok": true, "reply": ["I know all the words now!", "我現在記得全部的歌詞了！"] },
+   { "text": ["Stand where she can see me", "站在她看得到的地方"], "pic": "sit", "ok": true, "reply": ["I looked at you, and I was brave.", "我看著你，就變勇敢了。"] },
+   { "text": ["Breathe slowly together", "一起慢慢呼吸"], "pic": "breathe", "ok": true, "reply": ["In... and out. My hands stopped shaking.", "吸氣……吐氣。我的手不抖了。"] },
+   { "text": ["Say there is nothing to be scared of", "說沒什麼好怕的"], "pic": "talk", "ok": false, "reply": ["But I am scared. It is real to me.", "可是我真的很害怕。"] }
+  ],
+  "hint": ["What helps a friend who is nervous?", "朋友緊張時，什麼會有幫助？"],
+  "back": ["You helped me be brave on the stage.", "你幫我在舞台上變勇敢。"],
+  "end": ["Elena sang her song", "Elena 唱完了她的歌"],
+  "talk": ["Elena was scared to sing. Ask: \"When were you scared but tried anyway?\"", "Elena 不敢上台唱歌。可以問：「你什麼時候也很害怕，但還是試了？」"]
+ },
+ {
+  "id": "zoe_storm",
+  "friend": "Zoe",
+  "feeling": "scared",
+  "title": ["Zoe is scared", "Zoe 很害怕"],
+  "look": ["Boom! A loud space storm is outside. Zoe is hiding under a blanket.", "轟隆！外面有好大聲的太空風暴。Zoe 躲在毯子裡。"],
+  "ask": [
+   { "text": ["What is scary about it?", "你怕的是什麼？"], "kind": true, "reply": ["The noise is so big, and it is dark.", "聲音好大，而且好暗。"] },
+   { "text": ["Do you want me to stay here?", "要我留在這裡嗎？"], "kind": true, "reply": ["Yes, please. I don't want to be alone.", "要，拜託。我不想一個人。"] },
+   { "text": ["Are you a baby?", "你是小寶寶嗎？"], "kind": false, "reply": ["No. Everyone is scared sometimes.", "不是。每個人都有害怕的時候。"] }
+  ],
+  "help": [
+   { "text": ["Stay close to her", "靠近她，陪著她"], "pic": "sit", "ok": true, "reply": ["I'm not alone now. That feels safer.", "我不是一個人了，覺得安全多了。"] },
+   { "text": ["Turn on a small light", "開一盞小燈"], "pic": "it_lantern", "ok": true, "reply": ["The room looks cozy now. Thank you.", "房間變得好溫暖。謝謝你。"] },
+   { "text": ["Breathe slowly together", "一起慢慢呼吸"], "pic": "breathe", "ok": true, "reply": ["In... and out. My heart is slower now.", "吸氣……吐氣。我的心跳慢下來了。"] },
+   { "text": ["Take her out to see it", "帶她出去看"], "pic": "bolt", "ok": false, "reply": ["Not now, please. It is safer inside.", "現在不要，拜託。待在裡面比較安全。"] }
+  ],
+  "hint": ["What helps a scared friend feel safe?", "朋友害怕時，什麼會讓他覺得安全？"],
+  "back": ["You stayed with me in the storm.", "風暴來的時候，你陪著我。"],
+  "end": ["Zoe feels safe", "Zoe 覺得安全了"],
+  "talk": ["Zoe was scared of a storm. Ask: \"What makes you feel safe when something is loud or dark?\"", "Zoe 害怕風暴。可以問：「聲音很大或很暗的時候，什麼會讓你覺得安全？」"]
+ },
+ {
+  "id": "mona_secret",
+  "friend": "Mona",
+  "feeling": "left",
+  "title": ["Mona feels left out", "Mona 覺得被冷落"],
+  "look": ["Two friends are whispering and laughing. Mona sits alone.", "兩個朋友在說悄悄話、哈哈笑。Mona 一個人坐著。"],
+  "ask": [
+   { "text": ["Do you want to sit with me?", "你要跟我一起坐嗎？"], "kind": true, "reply": ["Yes. I think they are laughing at me.", "好。我覺得他們在笑我。"] },
+   { "text": ["What are you thinking about?", "你在想什麼？"], "kind": true, "reply": ["I want to know the joke too.", "我也想知道那個笑話。"] },
+   { "text": ["Did you do something bad?", "你是不是做了什麼壞事？"], "kind": false, "reply": ["No. Now I feel even more alone.", "沒有。我覺得更孤單了。"] }
+  ],
+  "help": [
+   { "text": ["Sit with her", "坐在她旁邊"], "pic": "sit", "ok": true, "reply": ["Now I have someone next to me.", "現在有人陪我了。"] },
+   { "text": ["Tell her a joke", "說笑話給她聽"], "pic": "face_happy", "ok": true, "reply": ["Ha ha! I will tell that one to everyone.", "哈哈！我要把這個笑話說給大家聽。"] },
+   { "text": ["Ask the others to include her", "請大家也讓她加入"], "pic": "listen", "ok": true, "reply": ["They told me the joke. They were not laughing at me!", "他們告訴我笑話了。原來他們不是在笑我！"] },
+   { "text": ["Whisper about them too", "也說他們的悄悄話"], "pic": "talk", "ok": false, "reply": ["Then they will feel left out too. I don't want that.", "這樣他們也會覺得被冷落。我不想這樣。"] }
+  ],
+  "hint": ["What helps a friend who sits alone?", "朋友一個人坐著時，什麼會有幫助？"],
+  "back": ["You were with me when I sat alone.", "我一個人坐著的時候，你來陪我。"],
+  "end": ["Mona is smiling", "Mona 笑了"],
+  "talk": ["Mona saw friends whispering. Ask: \"Have you ever felt left out? What did you wish someone would do?\"", "Mona 看到朋友在說悄悄話。可以問：「你曾經覺得被冷落嗎？那時你希望別人怎麼做？」"]
+ },
+ {
+  "id": "hazel_friend",
+  "friend": "Hazel",
+  "feeling": "sad",
+  "title": ["Hazel is sad", "Hazel 很難過"],
+  "look": ["Hazel's best friend moved to another planet today.", "Hazel 最好的朋友今天搬到別的星球了。"],
+  "ask": [
+   { "text": ["Do you miss your friend?", "你想念朋友嗎？"], "kind": true, "reply": ["Yes. We built rockets together every day.", "想。我們以前每天一起做火箭。"] },
+   { "text": ["What did you like to do together?", "你們喜歡一起做什麼？"], "kind": true, "reply": ["We raced toy rovers. My friend always laughed so loud!", "我們比賽玩具探測車。我朋友總是笑得好大聲！"] },
+   { "text": ["Can't you find a new friend?", "你不能再找新朋友嗎？"], "kind": false, "reply": ["Maybe one day. Today I miss this one.", "也許有一天吧。今天我只想念這個朋友。"] }
+  ],
+  "help": [
+   { "text": ["Listen to stories about the friend", "聽 Hazel 說朋友的故事"], "pic": "listen", "ok": true, "reply": ["It feels good to remember. Thank you.", "回想起來很開心。謝謝你。"] },
+   { "text": ["Write a space letter together", "一起寫一封太空信"], "pic": "card", "ok": true, "reply": ["I can't wait for an answer!", "我好期待收到回信！"] },
+   { "text": ["Give a hug, if Hazel wants one", "問 Hazel 要不要抱抱"], "pic": "heart", "ok": true, "reply": ["Yes, please. That was a good hug.", "好，拜託。這個抱抱真舒服。"] },
+   { "text": ["Say to forget about it", "叫 Hazel 忘記這件事"], "pic": "talk", "ok": false, "reply": ["I don't want to forget my friend.", "我不想忘記我的朋友。"] }
+  ],
+  "hint": ["What helps when a friend misses someone?", "朋友想念別人時，什麼會有幫助？"],
+  "back": ["You cheered me up when I missed my friend.", "我想念朋友的時候，你安慰了我。"],
+  "end": ["Hazel feels a little better", "Hazel 好一點了"],
+  "talk": ["Hazel misses a friend. Ask: \"Who do you miss? How can we say hello to them?\"", "Hazel 想念朋友。可以問：「你想念誰？我們可以怎麼跟他們問好？」"]
+ },
+ {
+  "id": "pluto_dance",
+  "friend": "Pluto",
+  "feeling": "left",
+  "title": ["Pluto feels left out", "Pluto 覺得被冷落"],
+  "look": ["Everyone has a dance partner. Pluto is standing by the wall.", "大家都有舞伴了。Pluto 站在牆邊。"],
+  "ask": [
+   { "text": ["Do you like to dance?", "你喜歡跳舞嗎？"], "kind": true, "reply": ["Yes, but I dance like a robot. Beep.", "喜歡，可是我跳得像機器人。嗶。"] },
+   { "text": ["Did someone ask you to dance?", "有人邀你跳舞嗎？"], "kind": true, "reply": ["No. I think I am too different.", "沒有。我覺得我跟大家太不一樣了。"] },
+   { "text": ["Can you even dance?", "你會跳舞嗎？"], "kind": false, "reply": ["I think so. Now I'm not sure.", "應該會吧。現在我沒有自信了。"] }
+  ],
+  "help": [
+   { "text": ["Ask Pluto to dance", "邀 Pluto 一起跳舞"], "pic": "note", "ok": true, "reply": ["Beep boop! This is the best dance.", "嗶波！這是最棒的舞。"] },
+   { "text": ["Learn the robot dance", "跟 Pluto 學機器人舞"], "pic": "head_Pluto_happy", "ok": true, "reply": ["You are good at it! Now everyone wants to learn.", "你跳得真好！現在大家都想學。"] },
+   { "text": ["Make a big circle for everyone", "大家圍成一個大圓圈"], "pic": "room", "ok": true, "reply": ["In a circle, nobody needs a partner!", "圍成圓圈，就不需要舞伴了！"] },
+   { "text": ["Tell Pluto to dance like the others", "叫 Pluto 跳得跟大家一樣"], "pic": "point", "ok": false, "reply": ["I can't. This is how I move.", "我做不到。我就是這樣動的。"] }
+  ],
+  "hint": ["What helps a friend who feels different?", "朋友覺得自己不一樣時，什麼會有幫助？"],
+  "back": ["You made room for me at the dance.", "跳舞的時候，你讓我也能一起跳。"],
+  "end": ["Pluto is dancing", "Pluto 在跳舞了"],
+  "talk": ["Pluto felt different from the others. Ask: \"What makes you different in a good way?\"", "Pluto 覺得自己跟大家不一樣。可以問：「你有什麼很棒的、不一樣的地方？」"]
+ },
+ {
+  "id": "ryan_tummy",
+  "friend": "Ryan",
+  "feeling": "sick",
+  "title": ["Ryan is sick", "Ryan 生病了"],
+  "look": ["Ryan's shop is closed today. Ryan is lying down and holding his tummy.", "Ryan 的商店今天沒開。Ryan 躺著，抱著肚子。"],
+  "ask": [
+   { "text": ["Where does it hurt?", "哪裡痛呢？"], "kind": true, "reply": ["My tummy. I ate too many comet pops.", "肚子。我吃太多彗星棒棒糖了。"] },
+   { "text": ["Does a grown-up know?", "大人知道嗎？"], "kind": true, "reply": ["Not yet. I was too tired to tell anyone.", "還不知道。我太累了，沒有告訴別人。"] },
+   { "text": ["Can you open the shop for me?", "你可以為我開店嗎？"], "kind": false, "reply": ["Not today. Standing up makes it hurt more.", "今天不行。站起來會更痛。"] }
+  ],
+  "help": [
+   { "text": ["Tell a grown-up", "告訴大人"], "pic": "grownup", "ok": true, "reply": ["A grown-up came to help. Thank you for telling.", "大人來幫忙了。謝謝你去說。"] },
+   { "text": ["Read to him quietly", "小聲讀故事給他聽"], "pic": "book", "ok": true, "reply": ["I like that story. Now I can rest.", "我喜歡這個故事。我可以好好休息了。"] },
+   { "text": ["Put a \"Closed today\" sign on the shop", "在店門口掛「今天休息」"], "pic": "sign", "ok": true, "reply": ["Now I don't have to worry about the shop.", "這樣我就不用擔心商店了。"] },
+   { "text": ["Bring him more comet pops", "再拿彗星棒棒糖給他"], "pic": "it_pop", "ok": false, "reply": ["Oh no, no more sweets. My tummy hurts.", "不要，不能再吃甜的了。我肚子好痛。"] }
+  ],
+  "hint": ["What helps a friend with a tummy ache?", "朋友肚子痛時，什麼會有幫助？"],
+  "back": ["You helped me when my tummy hurt.", "我肚子痛的時候，你幫了我。"],
+  "end": ["Ryan feels better", "Ryan 好多了"],
+  "talk": ["Ryan did not tell anyone he was sick. Ask: \"Why is it good to tell a grown-up early?\"", "Ryan 生病了卻沒有說。可以問：「為什麼早一點告訴大人比較好？」"]
+ },
+ {
+  "id": "pluto_turn",
+  "friend": "Pluto",
+  "feeling": "gift",
+  "title": ["Pluto asks for your turn", "Pluto 想要你的機會"],
+  "look": ["The comet train is full. You have the last seat today. I have never been on it.", "彗星火車坐滿了。今天最後一個位子是你的。我從來沒坐過。"],
+  "coins": false,
+  "give": ["Give Pluto my turn", "把機會讓給 Pluto"],
+  "yes": ["Pluto rides today. You ride tomorrow.", "Pluto 今天坐，你明天坐"],
+  "no": ["You ride today. Pluto rides tomorrow.", "你今天坐，Pluto 明天坐"],
+  "gave": ["You gave Pluto your turn. Pluto waved from the window. Beep beep!", "你把機會讓給 Pluto。Pluto 在窗邊向你揮手。嗶嗶！"],
+  "kept": ["You had a great ride. Mona played with Pluto, and Pluto has a seat tomorrow. Everyone is fine.", "你坐得很開心。Mona 陪 Pluto 玩，Pluto 明天也有位子。大家都很好。"],
+  "end": ["The comet train", "彗星火車"],
+  "talk": ["Pluto asked for a turn. Both answers were okay. Ask: \"When is it okay to say no to a friend?\"", "Pluto 想要一次機會。兩種選擇都可以。可以問：「什麼時候可以對朋友說不？」"]
+ },
+ {
+  "id": "zoe_cold",
+  "friend": "Zoe",
+  "feeling": "sick",
+  "title": ["Zoe is sick", "Zoe 生病了"],
+  "look": ["Achoo! Zoe is in bed with a red nose.", "哈啾！Zoe 躺在床上，鼻子紅紅的。"],
+  "ask": [
+   { "text": ["How do you feel?", "你覺得怎麼樣？"], "kind": true, "reply": ["My nose is stuffy, and my head hurts.", "我鼻塞，頭也痛。"] },
+   { "text": ["Do you need anything?", "你需要什麼嗎？"], "kind": true, "reply": ["I'm thirsty, and it is boring in bed.", "我口渴，躺在床上也好無聊。"] },
+   { "text": ["When can we race?", "我們什麼時候比賽？"], "kind": false, "reply": ["Not today. I need to rest first.", "今天不行。我要先休息。"] }
+  ],
+  "help": [
+   { "text": ["Bring her warm water", "拿溫水給她"], "pic": "water", "ok": true, "reply": ["Ahh. My throat feels better.", "啊，喉嚨舒服多了。"] },
+   { "text": ["Tell a grown-up she feels sick", "告訴大人她不舒服"], "pic": "grownup", "ok": true, "reply": ["A grown-up is here now. Good idea!", "大人來了。你的主意真好！"] },
+   { "text": ["Make her a card", "做一張卡片給她"], "pic": "card", "ok": true, "reply": ["A cat on a comet! You made me smile.", "一隻騎彗星的貓！你讓我笑了。"] },
+   { "text": ["Play loud music", "放很大聲的音樂"], "pic": "note", "ok": false, "reply": ["My head hurts. It is too loud for me.", "我的頭在痛，這樣太大聲了。"] }
+  ],
+  "hint": ["What helps a sick friend rest?", "朋友生病時，什麼能讓她好好休息？"],
+  "back": ["You took care of me when I had a cold.", "我感冒的時候，你照顧了我。"],
+  "end": ["Zoe feels better", "Zoe 好多了"],
+  "talk": ["Zoe was sick in bed. Ask: \"Who do you tell when you don't feel well?\"", "Zoe 生病躺在床上。可以問：「你不舒服的時候，會告訴誰？」"]
+ },
+ {
+  "id": "mona_days",
+  "friend": "Mona",
+  "feeling": "long",
+  "title": ["Mona is sad for many days", "Mona 難過了很多天"],
+  "look": ["Mona has been sad for many days. She does not want to play or sing.", "Mona 難過了很多天。她不想玩，也不想唱歌。"],
+  "ask": [
+   { "text": ["Do you want to talk about it?", "你想說說看嗎？"], "kind": true, "reply": ["I don't know why I'm sad. It just stays.", "我不知道為什麼難過。它就是一直在。"] },
+   { "text": ["Can I sit here with you?", "我可以坐在這裡陪你嗎？"], "kind": true, "reply": ["Okay. I don't feel like talking much.", "好。我不太想說話。"] },
+   { "text": ["Can't you just be happy?", "你就不能開心一點嗎？"], "kind": false, "reply": ["I can't turn it off. I wish I could.", "我沒辦法說停就停。我也希望可以。"] }
+  ],
+  "help": [
+   { "text": ["Sit with her quietly", "安靜地陪她坐"], "pic": "sit", "ok": true, "reply": ["You don't have to say anything. It helps that you are here.", "你什麼都不用說。有你在就很好。"] },
+   { "text": ["Listen to her", "聽她說"], "pic": "listen", "ok": true, "reply": ["Thank you for listening. I feel less alone.", "謝謝你聽我說。我沒那麼孤單了。"] },
+   { "text": ["Tell a grown-up together", "一起告訴大人"], "pic": "grownup", "ok": true, "reply": ["A grown-up will help me now. I'm glad we told someone.", "大人會幫我。還好我們說出來了。"] },
+   { "text": ["Tell her to cheer up", "叫她開心一點"], "pic": "face_happy", "ok": false, "reply": ["I tried. It is not that easy.", "我試過了，沒有那麼容易。"] }
+  ],
+  "hint": ["What helps when a friend is sad for many days?", "朋友難過很多天時，什麼會有幫助？"],
+  "back": ["You were with me when I was sad.", "我難過的時候，你陪著我。"],
+  "note": ["Mona is still a little sad. Feeling better takes time. It is not your job to fix it. A grown-up is helping now.", "Mona 還有一點難過。心情變好需要時間。這不是你的責任，現在有大人在幫忙。"],
+  "end": ["Mona is not alone", "Mona 不孤單"],
+  "talk": ["Mona was sad for many days. Ask: \"Which grown-ups can you talk to if you or a friend feels sad for a long time?\"", "Mona 難過了很多天。可以問：「如果你或朋友難過很久，可以找哪些大人說？」"]
+ },
+ {
+  "id": "isaac_kite",
+  "friend": "Isaac",
+  "feeling": "gift",
+  "title": ["Isaac needs help", "Isaac 需要幫忙"],
+  "look": ["My kite string broke, and the kite party is today.", "我的風箏線斷了，風箏派對就在今天。"],
+  "coins": true,
+  "give": ["Give {n} coins", "給 {n} 枚金幣"],
+  "yes": ["Isaac flies his own kite today", "Isaac 今天放自己的風箏"],
+  "no": ["Isaac will ask someone else", "Isaac 會問別人"],
+  "gave": ["You gave up {n} coins for new string. Isaac's kite flew higher than the trees.", "你給了 {n} 枚金幣買新的線。Isaac 的風箏飛得比樹還高。"],
+  "kept": ["Elena had some string at home. Isaac's kite is flying, and you still have your coins. Everyone is fine.", "Elena 家裡剛好有線。Isaac 的風箏飛起來了，你的金幣也還在。大家都很好。"],
+  "end": ["Isaac's kite is flying", "Isaac 的風箏飛起來了"],
+  "talk": ["Isaac needed string for his kite. Both answers were okay. Ask: \"How do you feel when you help? How do you feel when you say not this time?\"", "Isaac 需要風箏線。兩種選擇都可以。可以問：「幫忙的時候，你有什麼感覺？說『這次不行』的時候呢？」"]
+ },
+ {
+  "id": "hazel_days",
+  "friend": "Hazel",
+  "feeling": "long",
+  "title": ["Hazel is sad for many days", "Hazel 難過了很多天"],
+  "look": ["Hazel has not come to the workshop for many days. The lights are off.", "Hazel 好多天沒來工作室了。燈都關著。"],
+  "ask": [
+   { "text": ["I missed you. How are you?", "我很想你。你好嗎？"], "kind": true, "reply": ["I'm tired and sad every day. Nothing is fun.", "我每天都又累又難過。做什麼都不好玩。"] },
+   { "text": ["Did you tell anyone?", "你有告訴別人嗎？"], "kind": true, "reply": ["No. I didn't know who to tell.", "沒有。我不知道可以跟誰說。"] },
+   { "text": ["Did you forget the rocket?", "你忘了火箭嗎？"], "kind": false, "reply": ["No. I just can't work on it now.", "沒有。我只是現在沒辦法做。"] }
+  ],
+  "help": [
+   { "text": ["Tell a grown-up together", "一起告訴大人"], "pic": "grownup", "ok": true, "reply": ["Thank you for coming with me. The grown-up listened to me.", "謝謝你陪我去。大人很認真聽我說。"] },
+   { "text": ["Sit with Hazel", "陪 Hazel 坐著"], "pic": "sit", "ok": true, "reply": ["It is nice that you came.", "你來了真好。"] },
+   { "text": ["Listen, and don't hurry", "慢慢聽 Hazel 說"], "pic": "listen", "ok": true, "reply": ["You gave me time. Thank you.", "你給了我時間。謝謝你。"] },
+   { "text": ["Fix it all by myself", "全部由我一個人來解決"], "pic": "it_wrench", "ok": false, "reply": ["You are a kind friend, but this is too big for one person.", "你是很好的朋友，可是這件事太大了，一個人做不來。"] }
+  ],
+  "hint": ["Some things are too big for one friend. Who can help?", "有些事對一個朋友來說太大了。誰可以幫忙？"],
+  "back": ["You did not leave me alone when I was sad.", "我難過的時候，你沒有丟下我。"],
+  "note": ["Hazel needs some more time. That is okay. It is not your job to fix it. A grown-up is helping now.", "Hazel 還需要一些時間，沒關係。這不是你的責任，現在有大人在幫忙。"],
+  "end": ["Hazel is not alone", "Hazel 不孤單"],
+  "talk": ["Hazel was sad for many days. Say: \"It is never your job to fix it alone. You can always tell me.\"", "Hazel 難過了很多天。可以說：「你不用自己一個人解決。你隨時都可以告訴我。」"]
+ }
+]
