@@ -1,17 +1,24 @@
-// Offline copy and updates. A new version waits until "Who's flying today?" is on screen.
-let reg = null, switching = false;
+// Offline copy and updates. A new version downloads quietly. Then any refresh or new start shows it,
+// and "Who's flying today?" shows it by itself. A running puzzle is never interrupted.
+import { currentName } from './router.js';
+
+let reg = null, fresh = false;
 
 export async function startOffline() {
   if (!('serviceWorker' in navigator)) return;
+  let had = !!navigator.serviceWorker.controller; // false on the very first visit, when there is nothing to update
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!had) { had = true; return; }
+    fresh = true;
+    if (currentName() === 'who' && !document.getElementById('over').children.length) useNewVersion();
+  });
   try {
     reg = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
-    navigator.serviceWorker.addEventListener('controllerchange', () => { if (switching) location.reload(); });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
   } catch { /* the game still works, only not offline */ }
 }
 
+// "Who's flying today?" calls this when it opens.
 export function useNewVersion() {
-  if (!reg?.waiting || !navigator.serviceWorker.controller || switching) return;
-  switching = true;
-  reg.waiting.postMessage('use-new-version');
+  if (fresh) { fresh = false; location.reload(); } else reg?.update().catch(() => {});
 }

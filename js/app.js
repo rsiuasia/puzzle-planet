@@ -1,12 +1,12 @@
 // Starts the game.
-import { go, relayout, currentName } from './router.js';
+import { go, relayout } from './router.js';
 import { loadAll, device, warnings, getPlayer } from './store.js';
 import { ctx } from './ctx.js';
 import { gameOf } from './levels.js';
 import { startVoice, unlockVoice, hush } from './voice.js';
 import { unlockSound } from './sound.js';
 import { dialog, h } from './ui.js';
-import { startOffline, useNewVersion } from './update.js';
+import { startOffline } from './update.js';
 import './world/who.js';
 import './world/create.js';
 import './world/map.js';
@@ -66,5 +66,4 @@ navigator.storage?.persist?.().catch(() => {});
     await go(back.game, { level: back.level }); // the puzzle he was in when the app closed
   } else await go('who');
   await startOffline();
-  if (currentName() === 'who') useNewVersion();
 })();
