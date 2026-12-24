@@ -1,7 +1,7 @@
 // The frame for games with 3 questions in a level: dots, the talking line, tries, help, saving and moving on.
 //
 // A game gives: bg, title, make(level, seed, turn, redo) -> question, assets(question) -> pictures,
-// build(question, st, api) -> { label (a line under the title), first (called when it is on the screen), ask, el(line) -> nodes, demo, own (it shows its own question) }. st is saved after every tap, so he can leave and come back.
+// build(question, st, api) -> { label (a line under the title), first (called when it is on the screen), ask, el(line) -> nodes, demo, friend (a stronger hint from a friend: changes the screen and returns the words), own (it shows its own question) }. st is saved after every tap, so he can leave and come back.
 import { h, scene, topbar, speaker, feedback, button, img, calm } from '../ui.js';
 import { register, go, bgArt } from '../router.js';
 import { ctx } from '../ctx.js';
@@ -9,6 +9,7 @@ import { finishLevel } from '../store.js';
 import { newSeed } from '../rng.js';
 import { autoSay, hush } from '../voice.js';
 import { play } from '../sound.js';
+import { askButton, friendHelps, friendBar } from '../world/friends.js';
 import { t } from '../i18n.js';
 
 const TURNS = 3;
@@ -16,7 +17,7 @@ const int = (v, max) => Number.isInteger(v) && v >= 0 && v <= max;
 const good = (s) => !!s && int(s.seed, 4294967296) && int(s.turn, TURNS - 1) && int(s.redo, 1e6) && !!s.st && typeof s.st === 'object';
 
 export function quiz(game, { bg, title, load, make, assets, build }) {
-  register(game, async ({ level }) => {
+  register(game, async ({ level, help }) => {
     await load?.();
     const player = ctx.player, key = `${game}:${level}`;
     let s = player.puzzles[key];
@@ -86,13 +87,16 @@ export function quiz(game, { bg, title, load, make, assets, build }) {
       if (started && !s.st.demo) autoSay(view.ask);
     }
     let started = false;
-    const el = scene(bg, 'quizscreen.' + game, topbar(ctx, { title: t(title), sub: [label, dots], back: () => { ctx.remember(null); go('levels', { game }); } }), body);
+    const el = scene(bg, 'quizscreen.' + game, topbar(ctx, { title: t(title), sub: [label, dots], friend: askButton(game, level, () => over), back: () => { ctx.remember(null); go('levels', { game }); } }), body);
     open();
     const pics = new Set();
     for (let t = s.turn; t < TURNS; t++) for (const n of assets(t === s.turn ? q : make(level, s.seed, t, 0))) pics.add(n);
     return {
-      el, say: s.st.demo ? '' : view.ask, assets: [bgArt(bg), 'coin', 'full_Hog_happy', ...pics], next: ['bg_moon_w', 'bg_moon_t'],
-      shown: () => { started = true; view.first?.(); },
+      el, say: s.st.demo ? '' : view.ask, assets: [bgArt(bg), 'coin', 'full_Hog_happy', ...(help ? [`head_${help}_happy`] : []), ...pics], next: ['bg_moon_w', 'bg_moon_t'],
+      shown: () => {
+        started = true; view.first?.();
+        if (help && !over) friendHelps(help, () => { if (dead || over) return; const text = view.friend(); ctx.save(); put(friendBar(help, text), text); });
+      },
       left: () => { dead = true; timers.forEach(clearTimeout); },
     };
   });

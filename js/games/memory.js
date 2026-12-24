@@ -9,6 +9,7 @@ import { play } from '../sound.js';
 import { cap } from '../names.js';
 import { shipLayers } from './copycat.gen.js';
 import { makeMemory, memorySpec, cardOf } from './memory.gen.js';
+import { askButton, friendHelps, friendBar } from '../world/friends.js';
 import { t, join, end } from '../i18n.js';
 
 const COLS = { wide: { 6: 3, 8: 4, 10: 5, 12: 4, 14: 5, 15: 5, 16: 6, 18: 6, 20: 7 }, tall: { 6: 2, 8: 2, 10: 4, 12: 3, 14: 4, 15: 3, 16: 4, 18: 4, 20: 4 } };
@@ -27,7 +28,7 @@ function good(s, level) { // a saved board is used only if every part makes sens
     && Array.isArray(s.done) && s.done.every((g) => int(g, groups)) && new Set(s.done).size === s.done.length;
 }
 
-register('memory', ({ level }) => {
+register('memory', ({ level, help }) => {
   const player = ctx.player, key = `memory:${level}`;
   let s = player.puzzles[key];
   if (!good(s, level)) { const seed = newSeed(); s = player.puzzles[key] = { seed, order: makeMemory(level, seed).order, done: [], turns: 0 }; }
@@ -131,18 +132,29 @@ register('memory', ({ level }) => {
     tell(false, t('Quick look! This costs one turn.'));
     peeking = later(2000, clearPeek);
   }
+  // A friend shows cards that belong together. It costs no turn.
+  function friendHint() {
+    if (over || busy || closing || open.length) return;
+    const set = s.order.filter((k) => group(k) === group(s.order.find((x) => !s.done.includes(group(x)))));
+    set.forEach((k) => nodeOf(k).classList.add('up', 'glow')); play('slide');
+    const text = t('Look! These belong together. Remember where they are.');
+    line.replaceChildren(friendBar(help, text)); autoSay(text);
+    busy = true;
+    later(2600, () => { busy = false; clearGlow(); draw(); });
+  }
   const hintB = button(t('Hint'), { kind: 'gold', ic: 'hint', cls: 'hintb', onclick: hint });
 
-  const el = scene('mars', 'memory', topbar(ctx, { title: t('Memory Planet'), sub: t('Level {n}', { n: level }), back: () => { ctx.remember(null); go('levels', { game: 'memory' }); } }),
+  const el = scene('mars', 'memory', topbar(ctx, { title: t('Memory Planet'), sub: t('Level {n}', { n: level }), friend: askButton('memory', level, () => over || busy), back: () => { ctx.remember(null); go('levels', { game: 'memory' }); } }),
     h('div.mbox', grid), h('div.mrow', line, count, hintB));
   quiet(); draw();
   const pics = new Set(q.groups.flatMap((g) => g.cards).flatMap((c) => (c.ship ? shipLayers(c.ship) : c.n || [])));
   return {
-    el, say: task, assets: [bgArt('mars'), 'it_star', 'coin', ...pics], next: [bgArt('moon'), 'full_Hog_happy'],
+    el, say: help ? '' : task, assets: [bgArt('mars'), 'it_star', 'coin', ...pics], next: [bgArt('moon'), 'full_Hog_happy'],
     shown: () => {
       if (s.done.length === q.groups.length) return win(0); // the app closed just before the end
       const news = [q.swap && 'swap', INTRO[q.kind] && q.kind].filter((x) => x && !player.seen['memory:' + x])[0];
-      if (news) { player.seen['memory:' + news] = 1; save(); const text = t(INTRO[news]); speech('full_Hog_happy', text, t("Let's go!")); autoSay(text); }
+      if (help) friendHelps(help, () => { if (!dead) friendHint(); });
+      else if (news) { player.seen['memory:' + news] = 1; save(); const text = t(INTRO[news]); speech('full_Hog_happy', text, t("Let's go!")); autoSay(text); }
       return null;
     },
     left: () => { dead = true; timers.forEach(clearTimeout); if (!over) save(); },

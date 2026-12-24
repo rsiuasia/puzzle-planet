@@ -71,6 +71,7 @@ quiz('copycat', {
       ask: st.got.length ? more() : spin ? (two ? t('They all turned. Find the {n} mirror pictures.', { n: many }) : t('They all turned. Find the mirror picture.'))
         : two ? t('Find the {n} that are different', { n: many }) : t('Find the one that is different'),
       demo,
+      friend: () => { st.hint = 2; draw(); return words(); },
       el: (line) => [h('div.cbox', grid), h('div.crow', line, hintB)],
     };
   },

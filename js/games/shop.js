@@ -39,7 +39,7 @@ quiz('shop', {
 
 // ---- Type a number ----
 function sum(q, st, api) {
-  const w = wordsOf(q, ctx.player.name), slot = h('span.slot'), text = () => (q.plain && !st.tries ? '' : sumOf(q));
+  const w = wordsOf(q, ctx.player.name), slot = h('span.slot'), text = () => (q.plain && !st.tries && !st.friend ? '' : sumOf(q));
   st.typed ??= '';
   const expr = h('div.expr');
   let old = !!st.tries, state = '';
@@ -63,7 +63,8 @@ function sum(q, st, api) {
   const keys = h('div.keys', [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => key(String(n), () => press(n))), key(icon('del', 32, 3), del, '.del', t('Delete')), key('0', () => press(0)), key(icon('check', 36), check, '.ok', t('Check')));
   const things = h('div.scards', { style: { '--n': q.items.length + (q.pay ? 1 : 0) } }, q.items.map((x) => card(x)), q.pay && h('div.card.scard.paid', cash(q.pay), h('span.sname', t('You pay'))));
   draw();
-  return { ask: w.ask, demo, el: (line) => [h('div.shopgrid.sums', h('div.sayrow', ryan(), line), things, expr, keys)] };
+  const friend = () => { st.friend = true; draw(); return w.help.at(-1); };
+  return { ask: w.ask, demo, friend, el: (line) => [h('div.shopgrid.sums', h('div.sayrow', ryan(), line), things, expr, keys)] };
 }
 
 // ---- Shopkeeper: give the change with the fewest notes and coins ----
@@ -92,6 +93,7 @@ function give(q, st, api) {
   draw();
   return {
     ask: t('Here is ${n}. Can you give me my change?', { n: q.pay }), demo,
+    friend: () => { st.out = [q.coins[0]]; draw(); return join(end(`${q.pay} − ${q.total} = ${q.answer}`), t('Start with ${c}.', { c: q.coins[0] })); },
     el: (line) => [h('div.shopgrid.gives', h('div.sayrow', ryan(), line), h('div.scards', { style: { '--n': q.items.length + 1 } }, q.items.map((x) => card(x)), h('div.card.scard.paid', cash(q.pay), h('span.sname', t('Ryan pays')))),
       h('div.card.traybox', box, amount), h('div.money', CASH.filter((c) => c < q.pay).map((c) => h('button.mbtn', { 'aria-label': '$' + c, onclick: () => add(c) }, cash(c)))),
       h('div.sbtns', button(t('Undo'), { ic: 'undo', onclick: undo }), button(t('Give change'), { kind: 'gold', onclick: check })))],
@@ -117,9 +119,14 @@ function bill(q, st, api) {
     draw();
     if (show) demo();
   }
+  function friend() { // two lines that are right go away
+    const left = q.said.map((_, i) => i).filter((i) => i !== q.wrong && !st.out.includes(i));
+    st.out.push(...left.slice(0, Math.max(0, left.length - 1))); draw();
+    return t('I checked some lines for you. Check the ones that are left.');
+  }
   const demo = () => { draw(true); api.demo(join(t('Look:'), t('{sum}, not {n}.', { sum: truth(q.wrong), n: q.said[q.wrong] }))); };
   draw();
-  return { ask: t('One line of my bill is wrong. Which one?'), demo, el: (line) => [h('div.shopgrid.bills', h('div.sayrow', ryan(), line), box)] };
+  return { ask: t('One line of my bill is wrong. Which one?'), demo, friend, el: (line) => [h('div.shopgrid.bills', h('div.sayrow', ryan(), line), box)] };
 }
 
 // ---- Budget Mission: find all the ways to spend exactly the money ----
@@ -167,9 +174,14 @@ function budget(q, st, api) {
     st.hint = Math.min((st.hint || 0) + 1, Math.max(1, parts.length - 1)); api.save();
     api.note(t('Try it with {things}.', { things: parts.slice(0, st.hint).map((x) => `${x.n} × ${nameOf(q.items[x.k])}`).join(' + ') }));
   }
+  function friend() { // one whole way he has not found
+    const way = q.ways.find((_, i) => !st.found.includes(i));
+    st.now = []; draw();
+    return t('Try it with {things}.', { things: way.map((n, k) => n && `${n} × ${nameOf(q.items[k])}`).filter(Boolean).join(' + ') });
+  }
   draw();
   return {
-    ask, demo: () => {},
+    ask, friend, demo: () => {},
     el: (line) => [h('div.shopgrid.budget', h('div.bask', line, h('button.round.hintr', { 'aria-label': t('Hint'), onclick: () => { play('tap'); hint(); } }, icon('hint', 33))),
       h('div.scards' + (q.items.length > 4 ? '.five' : ''), { style: { '--n': q.items.length } }, q.items.map((x, k) => { const c = card(x, null, 'button'); c.addEventListener('click', () => buy(k)); return c; })),
       h('div.card.traybox', h('div.brow', box, h('span.spent', amount, left)), h('div.track', bar)),

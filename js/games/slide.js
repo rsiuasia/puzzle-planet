@@ -7,6 +7,7 @@ import { newSeed } from '../rng.js';
 import { autoSay } from '../voice.js';
 import { play } from '../sound.js';
 import { makeSlide, slideSpec, slide, startState, solveSlide, isWin, WAYS, WAY_NAME } from './slide.gen.js';
+import { askButton, friendHelps } from '../world/friends.js';
 import { t, join } from '../i18n.js';
 
 const TASK = {
@@ -37,7 +38,7 @@ function good(s, level) { // a saved puzzle is used only if every part makes sen
   } catch { return false; }
 }
 
-register('slide', ({ level }) => {
+register('slide', ({ level, help }) => {
   const player = ctx.player, name = player.rover, key = `slide:${level}`;
   let s = player.puzzles[key];
   if (!good(s, level)) s = player.puzzles[key] = { p: makeSlide(level, newSeed()), moves: [] };
@@ -90,9 +91,9 @@ register('slide', ({ level }) => {
     undoB.classList.remove('look');
     card.classList.toggle('bare', mode === 'win');
     if (mode === 'win') { card.replaceChildren(feedback(true, text)); foot.replaceChildren(feedback(true, text)); } else if (mode) {
-      const pic = mode === 'hint' ? 'head_Pluto_happy' : 'full_Hog_happy';
-      card.replaceChildren(h('div.say', img(pic, mode), h('span', text), speaker(text)));
-      foot.replaceChildren(h('div.card.saycard', img(pic, mode), h('span', text)));
+      const pic = mode === 'friend' ? `head_${help}_happy` : mode === 'hint' ? 'head_Pluto_happy' : 'full_Hog_happy';
+      card.replaceChildren(h('div.say', img(pic, mode === 'friend' ? 'hint' : mode), h('span', text), speaker(text)));
+      foot.replaceChildren(h('div.card.saycard', img(pic, mode === 'friend' ? 'hint' : mode), h('span', text)));
     } else {
       card.replaceChildren(h('strong', t('Level {n}', { n: level })), h('span', long), speaker(long));
       foot.replaceChildren(h('div.footrow', speaker(long), h('div.card.saycard.quiet', h('span', long))));
@@ -173,11 +174,29 @@ register('slide', ({ level }) => {
     const ways = solveSlide(p, st);
     if (!ways) { clearHint(); panel('hint', t('There is no way from here. Go back one slide.')); undoB.classList.add('look'); return; }
     hinted = ways[0];
-    const road = [st.at, ...slide(p, st, hinted).path].map(mid);
+    showDots([st.at, ...slide(p, st, hinted).path]);
+    panel('hint', ways.length === 1 ? t('Slide {way}. You will stop on the crystal!', { way: t(WAY_NAME[hinted]) }) : t('Slide {way}. {n} more after that.', { way: t(WAY_NAME[hinted]), n: ways.length - 1 }));
+  }
+  // A friend shows the next two slides, or how far to go back.
+  function friendHint() {
+    if (over || sliding) return;
+    const ways = solveSlide(p, st);
+    if (!ways) {
+      let n = 1;
+      while (n < s.moves.length && !solveSlide(p, after(s.moves.slice(0, -n)))) n++;
+      clearHint(); panel('friend', n === 1 ? t('There is no way from here. Go back one slide.') : t('There is no way from here. Go back {n} slides.', { n })); undoB.classList.add('look');
+      return;
+    }
+    const one = slide(p, st, ways[0]), two = ways[1] && slide(p, one, ways[1]);
+    hinted = ways[0];
+    showDots([st.at, ...one.path, ...(two ? two.path : [])]);
+    panel('friend', two ? t('Slide {a}, then slide {b}.', { a: t(WAY_NAME[ways[0]]), b: t(WAY_NAME[ways[1]]) }) : t('Slide {way}. You will stop on the crystal!', { way: t(WAY_NAME[ways[0]]) }));
+  }
+  function showDots(cells) {
+    const road = cells.map(mid);
     let out = '';
     for (let i = 1; i < road.length; i++) for (const t of [0.5, 1]) out += `<circle cx="${road[i - 1][0] + (road[i][0] - road[i - 1][0]) * t}" cy="${road[i - 1][1] + (road[i][1] - road[i - 1][1]) * t}" r="12" fill="#17A673" stroke="#fff" stroke-width="5"/>`;
     dots.innerHTML = out;
-    panel('hint', ways.length === 1 ? t('Slide {way}. You will stop on the crystal!', { way: t(WAY_NAME[hinted]) }) : t('Slide {way}. {n} more after that.', { way: t(WAY_NAME[hinted]), n: ways.length - 1 }));
   }
   function back(all) {
     if (over || sliding || !s.moves.length) return;
@@ -210,17 +229,18 @@ register('slide', ({ level }) => {
 
   // ---- Screen ----
   const undoB = button(t('Undo'), { ic: 'undo', cls: 'undo', onclick: () => back(false) }), againB = button(t('Start again'), { cls: 'again', onclick: () => back(true) });
-  const el = scene('ice', 'slide', topbar(ctx, { title: t('Ice Slide'), sub: [t('Level {n}', { n: level }), h('span.tallonly', t(': ') + task)], back: () => { ctx.remember(null); go('levels', { game: 'slide' }); } }),
+  const el = scene('ice', 'slide', topbar(ctx, { title: t('Ice Slide'), sub: [t('Level {n}', { n: level }), h('span.tallonly', t(': ') + task)], friend: askButton('slide', level, () => over || sliding), back: () => { ctx.remember(null); go('levels', { game: 'slide' }); } }),
     h('div.play', area, h('div.side', card, count, undoB, button(t('Hint'), { kind: 'gold', ic: 'hint', cls: 'hintb', onclick: hint }), againB, foot)));
   panel(null); draw();
 
   return {
-    el, say: long,
+    el, say: help ? '' : long,
     assets: [bgArt('ice'), 'rover', 'gem', 'rock_ice_1', 'rock_ice_2', 'rock_ice_3', 'coin', wrench && 'it_wrench'].filter(Boolean), next: [bgArt('moon'), 'full_Hog_happy', 'head_Pluto_happy', 'eng_2'],
     shown: () => {
       if (isWin(p, st)) return win(); // the app closed during the last slide
       if (!player.seen['slide:' + kind]) { player.seen['slide:' + kind] = 1; save(); const text = INTRO[kind](name); speech('head_Pluto_happy', text, t("Let's go!")); autoSay(text); }
       else board.focus({ preventScroll: true });
+      if (help) friendHelps(help, () => { if (!dead) friendHint(); });
       return null;
     },
     left: () => { dead = true; cancelAnimationFrame(raf); timers.forEach(clearTimeout); if (!over) save(); },

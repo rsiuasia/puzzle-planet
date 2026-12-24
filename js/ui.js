@@ -98,13 +98,13 @@ export function exitButton(onexit) {
   return el;
 }
 
-export function topbar(ctx, { title, sub, back, home = true, coins = true, exit = true, cls = '' }) {
+export function topbar(ctx, { title, sub, back, friend, home = true, coins = true, exit = true, cls = '' }) {
   const pill = ctx.player && coins ? h('div.pill', { 'aria-label': t('Coins') }, img('coin'), h('b', String(ctx.player.coins))) : null;
   return h('header.top' + (cls ? '.' + cls : ''),
     h('div.tl', h('button.round', { 'aria-label': t('Return'), onclick: () => { play('tap'); back(); } }, icon('back', 35)),
       home && h('button.round', { 'aria-label': t('Home, star map'), onclick: () => { play('tap'); ctx.home(); } }, icon('home', 35))),
     h('div.title', title && h('h1.fit', title), sub && h('div.sub', sub)),
-    h('div.tr', pill, exit && exitButton(ctx.exit)));
+    h('div.tr', friend, pill, exit && exitButton(ctx.exit)));
 }
 
 export const scene = (bg, cls, ...kids) => h(`section.screen${cls ? '.' + cls : ''}`,

@@ -26,7 +26,7 @@ quiz('lineup', {
   make: (level, seed, turn, redo) => makeLineup(level, seed, turn, redo, data),
   assets: (q) => ['full_Elena_happy', ...q.cards.filter((c) => NAME[c]), ...q.reasons.flatMap((r) => r.icons).filter((i) => /^(it|sp|head)_/.test(i))],
   build(q, st, api) {
-    st.out ??= []; st.nice ??= []; // wrong cards, clever cards
+    st.out ??= []; st.nice ??= []; st.gone ??= []; // wrong cards, clever cards
     const tags = q.numbers ? NUM : data.tags, main = tags[q.rule[0]], others = q.cards.filter((_, i) => i !== q.odd);
     const has = (c, id) => (q.numbers ? NUM[id].test(c) : data.pictures[c].yes.includes(id));
     const fails = q.rule.find((id) => !has(q.cards[q.odd], id));
@@ -42,8 +42,8 @@ quiz('lineup', {
           NAME[c] ? img(c) : h('b.bignum', String(c)), out && markTry(), odd && win && markYes());
       }));
       list.replaceChildren(...q.reasons.map((r, k) => {
-        const out = st.rout?.includes(k), ok = win && k === q.right;
-        return h(`button.reason${out ? '.out' : ''}${ok ? '.ok' : win ? '.fade' : ''}`, { onclick: () => because(k) }, h('span.ricons', r.icons.map(pic)), h('span', r.say), out && markTry());
+        const out = st.rout?.includes(k), ok = win && k === q.right, gone = !out && st.gone.includes(k);
+        return h(`button.reason${out ? '.out' : ''}${ok ? '.ok' : win || gone ? '.fade' : ''}`, { onclick: () => because(k) }, h('span.ricons', r.icons.map(pic)), h('span', r.say), out && markTry());
       }));
       under.classList.toggle('talk', !!st.found || !!win);
     }
@@ -66,7 +66,7 @@ quiz('lineup', {
       if (show) demo();
     }
     function because(k) {
-      if (api.busy() || !st.found || st.rout.includes(k)) return;
+      if (api.busy() || !st.found || st.rout.includes(k) || st.gone.includes(k)) return;
       if (k === q.right) { draw(true); api.right(join(t('Yes!'), end(q.reasons[k].say))); return; }
       st.rout.push(k);
       const ids = q.wrong[k], c = others.find((x) => ids.some((id) => !has(x, id))), id = ids.find((x) => !has(c, x));
@@ -74,12 +74,23 @@ quiz('lineup', {
       draw();
       if (show) demo();
     }
+    function friend() {
+      if (st.found) { // one wrong reason goes away
+        const left = q.reasons.map((_, k) => k).filter((k) => k !== q.right && !st.rout.includes(k) && !st.gone.includes(k));
+        if (left.length > 1) st.gone.push(left[0]);
+        draw();
+        return t('It is about this card. Look at each reason and check it.');
+      }
+      help = 1; draw();
+      const [a, b] = others;
+      return join(t('{a} and {b} are two of them.', { a: cap(the(a)), b: the(b) }), t(main.ask));
+    }
     function demo() { help = 2; draw(true); api.demo(join(t('Look:'), why)); }
     if (st.tries > 1 && !st.found) help = 1;
     draw();
     const ask = t("Which one doesn't belong?");
     return {
-      ask: st.found ? t('Yes! Now tell me why') : ask, demo, own: !st.found,
+      ask: st.found ? t('Yes! Now tell me why') : ask, demo, friend, own: !st.found,
       el: (line) => { under.replaceChildren(list, img('full_Elena_happy', 'elena')); return [h('div.ltop', api.askEl(ask)), row, line, under]; },
     };
   },

@@ -3,31 +3,53 @@ import { h, scene, topbar, img, svg, icon, rocket, button, soon, speech, calm, a
 import { register, go, bgArt } from '../router.js';
 import { ctx } from '../ctx.js';
 import { GAMES, gameOf } from '../levels.js';
-import { doneCount, isDone, openLevels, canPlay, PART_COST } from '../store.js';
+import { doneCount, isDone, openLevels, canPlay, friendName, PART_COST } from '../store.js';
 import { play } from '../sound.js';
+import { autoSay } from '../voice.js';
+import { today } from './bank.data.js';
 import { PARTS } from './rocket.data.js';
 import { bankOpen, bankShut } from './bank.js';
+import { loadStories, storyOf, needsHelp, thinksOf, words, PLANET } from './friends.data.js';
+import { openStory } from './friends.js';
 import { t, join } from '../i18n.js';
 
 const passport = () => svg('<rect x="3" y="2" width="42" height="54" rx="7" fill="#D94A37"/><circle cx="24" cy="24" r="12" fill="none" stroke="#FFE08A" stroke-width="3.5"/><path d="M12 24h24M24 12q-8 12 0 24M24 12q8 12 0 24" fill="none" stroke="#FFE08A" stroke-width="2.5"/><path d="M14 46h20" stroke="#FFE08A" stroke-width="4"/>', 48, '0 0 48 58', 'dockpic');
 const bank = () => svg('<path d="M3 22L29 5l26 17Z" fill="#FFC93C"/><path d="M7 24h10v22H7ZM24 24h10v22H24ZM41 24h10v22H41Z" fill="#5B8DEF"/><rect x="2" y="46" width="54" height="9" rx="4" fill="#4A5796"/><circle cx="29" cy="15" r="4" fill="#fff"/>', 58, '0 0 58 58', 'dockpic');
 
-register('map', () => {
-  const p = ctx.player, title = t('Where to, {name}?', { name: p.name });
-  const planet = (g, i) => h('button.planet', { style: { '--x': g.x, '--y': g.y, '--i': i }, onclick: () => { play('tap'); g.ready ? go('levels', { game: g.id }) : soon(t(g.name), g.friend); } },
-    h('span.orb', img('pl_' + g.id)), h('span.plname', t(g.name)), h('span.plcount', t('{n} of 30', { n: doneCount(p, g.id) })));
+register('map', async () => {
+  await loadStories();
+  const p = ctx.player, now = needsHelp(p), need = now && storyOf(now.id).friend;
+  ctx.save();
+  const title = t('Where to, {name}?', { name: p.name });
+  const mood = need && ({ sick: 'sick', angry: 'angry', scared: 'scared' }[storyOf(now.id).feeling] || 'sad');
+  const bubble = (g) => need && PLANET[need] === g.id && h('button.bubble', { 'aria-label': t('{name} needs help', { name: friendName(need) }), style: { '--x': g.x, '--y': g.y }, onclick: () => { play('tap'); openStory(); } }, img(`head_${need}_${mood}`));
+  const planet = (g, i) => h('div.plbox', h('button.planet', { style: { '--x': g.x, '--y': g.y, '--i': i }, onclick: () => { play('tap'); g.ready ? go('levels', { game: g.id }) : soon(t(g.name), g.friend); } },
+    h('span.orb', img('pl_' + g.id)), h('span.plname', t(g.name)), h('span.plcount', t('{n} of 30', { n: doneCount(p, g.id) }))), bubble(g));
   const dock = (label, pic, to) => h('button.dockb', { onclick: () => { play('tap'); to ? go(to) : soon(label); } }, pic, label);
   const el = scene('space', 'map', topbar(ctx, { title, back: () => ctx.exit() }),
     h('div.sky', h('div.skybox', GAMES.map(planet), h('button.myrocket', { 'aria-label': t('My rocket'), onclick: () => { play('tap'); go('hangar'); } }, rocket(p)))),
-    h('nav.card.dock', dock(t('Friends'), h('span.duo', img('head_Zoe_happy'), img('head_Isaac_happy'))), dock(t('My rocket'), rocket(p), 'hangar'), dock(t('Passport'), passport(), 'passport'), h('button.dockb', { onclick: () => { play('tap'); bankOpen(p) ? go('bank') : bankShut(); } }, bank(), t('Space Bank'))));
+    h('nav.card.dock', dock(t('Friends'), h('span.duo', img('head_Zoe_happy'), img('head_Isaac_happy')), 'friends'), dock(t('My rocket'), rocket(p), 'hangar'), dock(t('Passport'), passport(), 'passport'), h('button.dockb', { onclick: () => { play('tap'); bankOpen(p) ? go('bank') : bankShut(); } }, bank(), t('Space Bank'))));
   return {
     el, say: title,
-    assets: [bgArt('space'), 'coin', ...GAMES.map((g) => 'pl_' + g.id), 'head_Zoe_happy', 'head_Isaac_happy', `rp_engine_${p.rocket.engine}_fire`, `rp_wings_${p.rocket.wings}`, `rp_body_${p.rocket.body}`, `rp_cock_${p.rocket.cock}`],
+    assets: [bgArt('space'), 'coin', ...(need ? [`head_${need}_${mood}`] : []), ...GAMES.map((g) => 'pl_' + g.id), 'head_Zoe_happy', 'head_Isaac_happy', `rp_engine_${p.rocket.engine}_fire`, `rp_wings_${p.rocket.wings}`, `rp_body_${p.rocket.body}`, `rp_cock_${p.rocket.cock}`],
     next: [bgArt('maze'), bgArt('ice')],
-    shown: () => { // the first time after the Moon landing
-      if (!bankOpen(p) || p.seen.bank) return;
-      p.seen.bank = 1; ctx.save();
-      speech('full_Hog_happy', t('The Space Bank is open now! Save some coins there and they grow.'));
+    shown: () => { // the first time after the Moon landing, then a word from a friend
+      if (bankOpen(p) && !p.seen.bank) {
+        p.seen.bank = 1; ctx.save();
+        speech('full_Hog_happy', t('The Space Bank is open now! Save some coins there and they grow.'));
+        return;
+      }
+      if (need && !p.seen.friends) {
+        p.seen.friends = 1; ctx.save();
+        const text = t('A friend needs help today. Tap the round picture when you want to visit. You can also do it later.');
+        speech('full_Hog_happy', text); autoSay(text);
+        return;
+      }
+      const s = thinksOf(p); // a friend remembers his help
+      if (!s) return;
+      p.waves[s.id] = today(); ctx.save();
+      const text = join(t('Hi, {name}!', { name: p.name }), words(s.back), t('I was thinking of you today. Thank you!'));
+      speech(`head_${s.friend}_happy`, text); autoSay(text);
     },
   };
 });

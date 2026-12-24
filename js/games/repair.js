@@ -8,6 +8,7 @@ import { autoSay } from '../voice.js';
 import { play } from '../sound.js';
 import { PIECES, PICTURES, TURNS, lines } from './tangram.js';
 import { makeRepair, repairSpec, polyOf, snap, flip, nextStep, sameTurn } from './repair.gen.js';
+import { askButton, friendHelps, friendBar } from '../world/friends.js';
 import { t, join } from '../i18n.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -28,7 +29,7 @@ function inset(p, d) {
 }
 const pts = (p) => p.map(([x, y]) => `${x.toFixed(3)},${y.toFixed(3)}`).join(' ');
 
-register('repair', ({ level }) => {
+register('repair', ({ level, help }) => {
   const player = ctx.player, key = `repair:${level}`;
   let g = player.puzzles[key];
   if (!good(g)) {
@@ -172,6 +173,18 @@ register('repair', ({ level }) => {
     const { shape } = PIECES[step.id], p = pieces[step.id], turned = Array.from({ length: TURNS[shape] }, (_, r) => r).some((r) => sameTurn(shape, { r, f: p.f }, step.at));
     tell(false, sameTurn(shape, p, step.at) ? t('This piece goes here.') : turned ? t('This piece goes here. Turn it until it looks the same.') : t('This piece goes here. Flip it first, then turn it.'));
   }
+  // A friend puts one piece in its place. The last piece is always for him.
+  function friendHint() {
+    if (over || drag) return;
+    let step = nextStep(q, pieces, g.last, picked);
+    for (let i = 0; step?.move != null && i < 7; i++) { pieces[step.move].on = false; step = nextStep(q, pieces, g.last, step.move); }
+    if (!step || step.move != null) return;
+    const text = pieces.filter((x) => !x.on).length > 1 ? t('I put one piece in for you.') : t('This piece goes here. Turn it until it looks the same.');
+    if (pieces.filter((x) => !x.on).length > 1) {
+      Object.assign(pieces[step.id], { r: step.at.r, f: step.at.f }); paint(step.id); settle(step.id, step.at); drawAll();
+    } else { pick(step.id); ghost = step; drawAll(); drawGhost(); }
+    line.replaceChildren(friendBar(help, text)); autoSay(text);
+  }
   function drawGhost() {
     ghostG.replaceChildren();
     if (!ghost || pieces[ghost.id].on) return;
@@ -189,18 +202,19 @@ register('repair', ({ level }) => {
     later(2400, on); later(700, () => el.addEventListener('pointerdown', on, { once: true }));
   }
 
-  const el = scene('dock', 'repair', topbar(ctx, { title: t('Rocket Repair'), sub: t('Level {n}', { n: level }), back: () => { ctx.remember(null); go('levels', { game: 'repair' }); } }),
+  const el = scene('dock', 'repair', topbar(ctx, { title: t('Rocket Repair'), sub: t('Level {n}', { n: level }), friend: askButton('repair', level, () => over || !!drag), back: () => { ctx.remember(null); go('levels', { game: 'repair' }); } }),
     h('div.rplay', board, h('div.rside', h('div.bask', line, hintB), tray, h('div.sbtns', turnB, flipB))));
   el.append(layer);
   el.addEventListener('pointermove', move); el.addEventListener('pointerup', drop); el.addEventListener('pointercancel', drop);
   quiet(); PIECES.forEach((_, i) => paint(i));
   const watch = new ResizeObserver(measure);
   return {
-    el, say: task, assets: [bgArt('dock'), 'coin', 'full_Hog_happy'], next: [bgArt('moon')], resize: measure,
+    el, say: help ? '' : task, assets: [bgArt('dock'), 'coin', 'full_Hog_happy'], next: [bgArt('moon')], resize: measure,
     shown: () => {
       measure(); watch.observe(board); watch.observe(tray);
       const news = !player.seen['repair:start'] ? 'start' : spec.turned && !player.seen['repair:turn'] ? 'turn' : '';
-      if (!news) return;
+      if (help) friendHelps(help, () => { if (!dead) friendHint(); });
+      if (!news || help) return;
       player.seen['repair:' + news] = 1; save();
       const text = news === 'start' ? t('Drag each piece into the picture. When it is close to its place, it snaps in.') : t('Now the pieces are turned. Pick a piece and tap Turn. You can also tap the piece again.');
       speech('head_Hazel_happy', text, t("Let's go!")); autoSay(text);

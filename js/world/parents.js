@@ -5,6 +5,7 @@ import { ctx } from '../ctx.js';
 import { device, saveDevice, allPlayers, deletePlayer, makeBackup, readBackup, restoreBackup, getPlayer, FRIENDS, friendName, MAX_PLAYERS } from '../store.js';
 import { say, zhVoices, findVoice } from '../voice.js';
 import { play, unlockSound } from '../sound.js';
+import { loadStories, storyOf, words } from './friends.data.js';
 import { t, zh } from '../i18n.js';
 
 export function gate(onpass) {
@@ -67,8 +68,10 @@ function editNames() {
   const d = dialog([h('h2', t('Friend names')), h('div.scroll', FRIENDS.map(field)), h('div.row', h('button.plain.dark', { onclick: () => { document.activeElement?.blur?.(); d.close(); } }, t('Done')))], { cls: 'confirm', tapOut: false });
 }
 
-register('parents', () => {
+register('parents', async () => {
+  await loadStories();
   const players = allPlayers();
+  const talks = players.filter((p) => p.talk && storyOf(p.talk.id)).sort((a, b) => (a.talk.day < b.talk.day ? 1 : -1));
   const remove = async (p) => {
     if (!await ask(t('Delete {name}?', { name: p.name }), t('{facts} will be deleted from this device.', { facts: facts(p) }), t('Delete'), t('Keep'), { danger: true })) return;
     if (!await ask(t('Are you sure?'), t('This cannot be undone. Save a backup first if you may want {name} back.', { name: p.name }), t('Delete forever'), t('Keep'), { danger: true })) return;
@@ -86,7 +89,7 @@ register('parents', () => {
     h('div.scroll.pgrid',
       h('div.pc', sec('s-players', t('Players'), players.length ? players.map(row) : h('p', t('No players yet.'))),
         sec('s-backup', t('Backup'), h('p', t('Progress stays on this device. Save a file to keep it safe or move it to your other device.')), h('div.btns', h('button.plain.dark', { onclick: saveBackup, disabled: !players.length }, t('Save backup')), h('button.plain', { onclick: () => file.click() }, t('Restore')), file))),
-      h('div.pc', sec('s-talk', t('Talk about it'), h('p', t('After each friend story, a question for you to talk about will show here. Friends open in a later update.'))),
+      h('div.pc', sec('s-talk', t('Talk about it'), talks.length ? talks.map((p) => h('p', players.length > 1 && h('b', p.name + t(': ')), words(storyOf(p.talk.id).talk))) : h('p', t('After each friend story, a question for you to talk about will show here.'))),
         sec('s-sound', t('Sound'), check(t('Voice'), 'voice', () => { if (device.voice) say(t('Voice is on.')); }), check(t('Sound effects'), 'sound', () => { unlockSound(); play('coin'); }),
           spoken, h('label.opt', t('Voice speed'), h('input', { type: 'range', min: '0.6', max: '1.35', step: '0.05', value: String(device.rate), onchange: (e) => { device.rate = +e.target.value; saveDevice(); say(t('This is how fast I talk.')); } }))),
         sec('s-friends', t('Friends'), h('div.prow', img('head_Isaac_happy', 'fh'), h('span.grow', t('7 friends')), h('button.plain', { onclick: editNames }, t('Edit names'))), check(t('Unlock all levels'), 'unlockAll')))));

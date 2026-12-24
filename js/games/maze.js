@@ -1,5 +1,5 @@
 // Maze Moon: drag the rover to the crystal.
-import { h, scene, topbar, img, button, speaker, feedback, soon, calm } from '../ui.js';
+import { h, scene, topbar, img, button, speaker, feedback, calm } from '../ui.js';
 import { register, go, bgArt } from '../router.js';
 import { ctx } from '../ctx.js';
 import { finishLevel } from '../store.js';
@@ -9,6 +9,7 @@ import { autoSay } from '../voice.js';
 import { play } from '../sound.js';
 import { makeMaze, canMove, openings, nextRoute, neighbor, DIRS } from './maze.gen.js';
 import { MazeBoard } from './maze.draw.js';
+import { thanksFrom } from '../world/friends.js';
 import { t, join } from '../i18n.js';
 
 const GOAL_ART = (p) => (p.items.some((i) => i.t === 'gem') ? 'it_flag' : 'gem');
@@ -22,7 +23,8 @@ function good(s) {
   } catch { return false; }
 }
 
-register('maze', ({ level }) => {
+register('maze', async ({ level, help }) => {
+  const thanks = help && await thanksFrom(help);
   const player = ctx.player, key = `maze:${level}`;
   let s = player.puzzles[key];
   if (!good(s)) { const p = makeMaze(level, newSeed(), mazeDevice()); s = player.puzzles[key] = { p, trail: [p.start], got: [], hint: null, moves: 0 }; }
@@ -45,9 +47,9 @@ register('maze', ({ level }) => {
   const items = p.items.map((it) => img(ITEM_ART[it.t], 'pic'));
   const board = h('div.mboard', cv, goal, items, rover);
   const card = h('div.card.mcard'), lead = h('div.lead'), foot = h('div.mfoot');
-  const friend = () => button(t('Ask a friend'), { pic: 'head_Zoe_happy', cls: 'askf', onclick: () => soon(t('Asking a friend'), 'Zoe') });
+  const friend = () => button(t('Ask a friend'), { pic: 'head_Zoe_happy', cls: 'askf', onclick: () => { if (over) return; save(); go('askfriend', { game: 'maze', level }); } });
   const el = scene('maze', 'maze', topbar(ctx, { title: t('Maze Moon'), sub: t('Level {n}', { n: level }), back: () => { ctx.remember(null); go('levels', { game: 'maze' }); } }),
-    lead, h('div.play', h('div.boardbox', board), h('div.side', card, button(t('Undo'), { ic: 'undo', cls: 'undo', onclick: undo }), button(t('Hint'), { kind: 'gold', ic: 'hint', cls: 'hintb', onclick: hint }), foot)));
+    lead, h('div.play', h('div.boardbox', board), h('div.side', card, button(t('Undo'), { ic: 'undo', cls: 'undo', onclick: undo }), button(t('Hint'), { kind: 'gold', ic: 'hint', cls: 'hintb', onclick: () => hint() }), foot)));
 
   // mode: null (the task), 'hint', 'note' (a short message), 'win'
   function panel(mode, text) {
@@ -59,7 +61,7 @@ register('maze', ({ level }) => {
     }
     card.classList.remove('bare');
     if (mode) {
-      const pic = mode === 'hint' ? 'head_Zoe_happy' : 'full_Hog_happy';
+      const pic = mode === 'hint' ? `head_${s.friend || 'Zoe'}_happy` : 'full_Hog_happy';
       card.replaceChildren(h('div.say', img(pic, mode), h('span', text), speaker(text)));
       foot.replaceChildren(h('div.card.saycard', img(pic, mode), h('span', text)));
       return autoSay(text);
@@ -215,20 +217,21 @@ register('maze', ({ level }) => {
     s.hint = null; s.moves++;
     panel(null); save(); wake();
   }
-  function hint() {
+  function hint(friend) { // a friend shows twice as much of the road
     if (over) return;
     const road = nextRoute(p, s.trail, s.got);
     if (!road.length) return;
-    s.hint = road.slice(0, 8); // the next 7 steps
+    s.friend = friend || null;
+    s.hint = road.slice(0, friend ? 17 : 8); // the next 7 steps, or 16
     const back = s.trail.length > 1 && s.hint[1] === s.trail[s.trail.length - 2];
-    panel('hint', back ? t('This way is closed. Go back. Follow my green dots.') : t('Follow my green dots.'));
+    panel('hint', join(friend && thanks, back ? t('This way is closed. Go back. Follow my green dots.') : t('Follow my green dots.')));
     save(); wake();
   }
 
   panel(s.hint ? 'hint' : null, t('Follow my green dots.'));
   return {
-    el, say: long, resize, shown: resize,
-    assets: [bgArt('maze'), 'rover', 'head_Zoe_happy', 'coin', GOAL_ART(p), ...new Set(p.items.map((i) => ITEM_ART[i.t]))], next: [bgArt('moon'), 'full_Hog_happy', 'eng_2'],
+    el, say: help ? '' : long, resize, shown: () => { resize(); if (help) hint(help); },
+    assets: [bgArt('maze'), 'rover', 'head_Zoe_happy', `head_${help || s.friend || 'Zoe'}_happy`, 'coin', GOAL_ART(p), ...new Set(p.items.map((i) => ITEM_ART[i.t]))], next: [bgArt('moon'), 'full_Hog_happy', 'eng_2'],
     left: () => { cancelAnimationFrame(raf); clearTimeout(timer); save(); },
   };
 });

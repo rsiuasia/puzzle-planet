@@ -23,6 +23,7 @@ quiz('signal', {
   build(q, st, api) {
     st.at ??= 0; st.out ??= []; // which gap, and the wrong cards he already tried
     if (!(st.at in q.gaps)) { st.at = 0; st.out = []; }
+    st.gone ??= []; // wrong cards a friend took away
     const many = q.gaps.length > 1, open = (i) => q.gaps.some((g, k) => g.i === i && k >= st.at);
     const what = q.words ? t('What is the rule?') : q.kind === 'num' ? t('Which number is missing?') : t('Which picture is missing?');
     const panel = h('div.signals'), cards = h(`div.choices${q.words ? '.words' : ''}`);
@@ -43,12 +44,12 @@ quiz('signal', {
     function drawCards(win) {
       const g = q.gaps[Math.min(st.at, q.gaps.length - 1)];
       cards.replaceChildren(...g.options.map((v, k) => {
-        const out = st.out.includes(k), ok = win && k === g.right;
-        return h(`button.choice${out ? '.out' : ''}${ok ? '.ok' : win ? '.fade' : ''}`, { 'aria-label': cap(word(v)) + (out ? t(', not this one') : ''), onclick: () => pick(k) }, show(v), out && markTry());
+        const out = st.out.includes(k), ok = win && k === g.right, gone = !out && st.gone.includes(k);
+        return h(`button.choice${out ? '.out' : ''}${ok ? '.ok' : win || gone ? '.fade' : ''}`, { 'aria-label': cap(word(v)) + (out ? t(', not this one') : ''), onclick: () => pick(k) }, show(v), out && markTry());
       }));
     }
     function pick(k) {
-      if (api.busy() || st.out.includes(k)) return;
+      if (api.busy() || st.out.includes(k) || st.gone.includes(k)) return;
       const g = q.gaps[st.at];
       if (k !== g.right) {
         st.out.push(k);
@@ -58,7 +59,7 @@ quiz('signal', {
         return;
       }
       if (st.at < q.gaps.length - 1) { // one more gap to fill
-        play('pick'); st.at++; st.out = []; st.tries = 0; help = 0; api.save();
+        play('pick'); st.at++; st.out = []; st.gone = []; st.tries = 0; help = 0; api.save();
         drawPanel(); drawCards(); api.ask(t('Good! Now the other one.'));
         return;
       }
@@ -72,9 +73,15 @@ quiz('signal', {
       api.demo(join(t('Look:'), q.hint2, !q.words && (many ? t('So the answer is here now.') : t('So the answer is {x}.', { x: word(q.cells[q.gaps[0].i]) }))));
     }
     if (st.tries) help = st.tries;
+    function friend() { // takes one wrong card away and shows the jumps
+      const g = q.gaps[st.at], left = g.options.map((_, k) => k).filter((k) => k !== g.right && !st.out.includes(k) && !st.gone.includes(k));
+      if (left.length > 1) st.gone.push(left[0]);
+      help = 2; drawPanel(); drawCards();
+      return q.hint2;
+    }
     drawPanel(); drawCards();
     return {
-      ask: many ? t('Two are missing. Start with the gold one.') : what, demo,
+      ask: many ? t('Two are missing. Start with the gold one.') : what, demo, friend,
       el: (line) => [h('div.friends.tallonly', img('pl_signal'), img('head_Mona_happy')), panel, h('div.grow.tallonly'), line, h('div.pickrow', img('pl_signal', 'wideonly pl'), cards, img('head_Mona_happy', 'wideonly mona')), h('div.grow.tallonly')],
     };
   },

@@ -15,6 +15,7 @@ import './world/hangar.js';
 import './world/space.js';
 import './world/bank.js';
 import './world/passport.js';
+import './world/friends.js';
 import './games/maze.js';
 import './games/slide.js';
 import './games/signal.js';
