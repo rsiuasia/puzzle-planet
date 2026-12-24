@@ -24,7 +24,7 @@ register('who', () => {
     h('div.whoart', img('full_Hog_happy', 'hog', 'Captain Xiao Li'), img('rover', 'rov')));
   return {
     el, assets: [bgArt('moon'), 'coin', 'full_Hog_happy', 'rover', ...players.map((p) => 'av_helmet_' + p.helmet)],
-    next: [bgArt('space'), 'pl_maze', 'pl_rover', 'pl_signal', 'pl_lineup', 'pl_copycat', 'pl_repair', 'pl_shop'],
+    next: [bgArt('space'), 'pl_maze', 'pl_slide', 'pl_signal', 'pl_lineup', 'pl_copycat', 'pl_repair', 'pl_shop'],
     say: "Who's flying today?", shown: useNewVersion,
   };
 });

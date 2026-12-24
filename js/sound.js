@@ -25,7 +25,9 @@ const SOUNDS = {
   tap: () => tone(520, 0, 0.07, { to: 680, vol: 0.07 }),
   step: () => tone(300, 0, 0.06, { to: 360, vol: 0.05, type: 'triangle' }),
   pick: () => { tone(880, 0, 0.12); tone(1320, 0.08, 0.18); },
-  bump: () => tone(170, 0, 0.22, { to: 80, type: 'triangle', vol: 0.18 }),
+  slide: () => tone(640, 0, 0.26, { to: 300, vol: 0.05 }),
+  stop: () => tone(170, 0, 0.12, { to: 90, type: 'triangle', vol: 0.13 }),
+  crack: () => { tone(1500, 0, 0.05, { to: 700, type: 'square', vol: 0.03 }); tone(1100, 0.06, 0.07, { to: 400, type: 'square', vol: 0.03 }); },
   coin: () => { tone(988, 0, 0.08, { vol: 0.08 }); tone(1319, 0.07, 0.2, { vol: 0.08 }); },
   win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.1, 0.28)),
 };

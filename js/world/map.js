@@ -20,7 +20,7 @@ register('map', () => {
   return {
     el, say: title,
     assets: [bgArt('space'), 'coin', ...GAMES.map((g) => 'pl_' + g.id), 'head_Zoe_happy', 'head_Isaac_happy', `rp_engine_${p.rocket.engine}_fire`, `rp_wings_${p.rocket.wings}`, `rp_body_${p.rocket.body}`, `rp_cock_${p.rocket.cock}`],
-    next: [bgArt('maze'), bgArt('mars')],
+    next: [bgArt('maze'), bgArt('ice')],
   };
 });
 
@@ -40,7 +40,7 @@ register('levels', ({ game }) => {
     h('div.lvhead', img('pl_' + game), h('div', h('strong', `${n} ${g.count[n === 1 ? 0 : 1]}`), h('br'), n === 30 ? 'You finished them all!' : `Next: ${g.about(next)}`)),
     h('div.lvgrid', Array.from({ length: 30 }, dot)), h('div.grow'),
     button(`Play level ${next}`, { kind: 'gold', ic: 'play', cls: 'big.mid', onclick: () => start(next) }));
-  return { el, assets: [bgArt(g.bg), 'pl_' + game, 'coin'], next: game === 'maze' ? ['rover', 'gem', 'head_Zoe_happy'] : ['tile_a', 'tile_b', 'rock_1', 'rock_2', 'rock_3', 'rover', 'gem', 'full_Hog_happy'] };
+  return { el, assets: [bgArt(g.bg), 'pl_' + game, 'coin'], next: game === 'maze' ? ['rover', 'gem', 'head_Zoe_happy'] : ['rock_ice_1', 'rock_ice_2', 'rock_ice_3', 'rover', 'gem', 'head_Pluto_happy'] };
 });
 
 const PART_NAME = { engine: 'Engine', boost: 'Boosters', body: 'Body', wings: 'Wings', cock: 'Cockpit' };

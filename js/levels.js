@@ -1,6 +1,6 @@
 // The 7 games. `ready` turns a game on. x and y are its place on the wide star map.
 import { mazeSpec } from './games/maze.gen.js';
-import { roverSpec } from './games/rover.gen.js';
+import { slideSpec } from './games/slide.gen.js';
 
 export const isPhone = () => Math.min(screen.width, screen.height) < 700;
 export const mazeDevice = () => (isPhone() ? 'phone' : 'pad');
@@ -13,11 +13,11 @@ function mazeNext(level) {
   if (extras.includes('doors')) return 'one-way doors';
   return `a ${n >= 16 ? 'big ' : ''}${n} × ${n} maze`;
 }
-const ROVER_NEXT = { trace: 'where will it stop?', plan: 'plan your steps', fix: 'fix the mistake', jobs: 'two jobs', repeat: 'the 3 times card', wall: 'drive until a wall' };
+const SLIDE_NEXT = { plain: 'stop on the crystal', wrench: 'find the wrench', turn: 'arrows that turn you', crack: 'ice that breaks', mix: 'everything together' };
 
 export const GAMES = [
   { id: 'maze', name: 'Maze Moon', bg: 'maze', friend: 'Zoe', x: 0, y: 14, ready: true, count: ['maze solved', 'mazes solved'], about: mazeNext },
-  { id: 'rover', name: 'Robot Rover', bg: 'mars', friend: 'Pluto', x: 262, y: 168, ready: true, count: ['trip finished', 'trips finished'], about: (l) => ROVER_NEXT[roverSpec(l).kind] },
+  { id: 'slide', name: 'Ice Slide', bg: 'ice', friend: 'Pluto', x: 262, y: 168, ready: true, count: ['puzzle solved', 'puzzles solved'], about: (l) => SLIDE_NEXT[slideSpec(l).kind] },
   { id: 'signal', name: 'Signal Station', bg: 'signal', friend: 'Mona', x: 20, y: 308 },
   { id: 'lineup', name: 'Alien Lineup', bg: 'green', friend: 'Elena', x: 850, y: 34 },
   { id: 'copycat', name: 'Copycat Comet', bg: 'comet', friend: 'Isaac', x: 444, y: 26 },

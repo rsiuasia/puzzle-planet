@@ -1,9 +1,9 @@
 // Makes 200 puzzles for every level of every finished game and checks that each one can be solved
-// and has exactly one right answer. Run before every push:  node tools/validate.mjs
+// (a maze has exactly one right road, an ice puzzle has the promised number of slides). Run before every push:  node tools/validate.mjs
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { makeMaze, mazeSpec, canMove, neighbor, DIRS, nextRoute } from '../js/games/maze.gen.js';
-import { makeRover, roverSpec, run, solve, extraCards, isArrow } from '../js/games/rover.gen.js';
+import { makeSlide, slideSpec, slide, startState, solveSlide, isWin, neverStuck, allMatter } from '../js/games/slide.gen.js';
 
 const PER_LEVEL = 200;
 let bad = 0;
@@ -67,26 +67,21 @@ function checkMaze(level, seed, device) {
   if (JSON.stringify(makeMaze(level, seed, device)) !== JSON.stringify(p)) fail(`${tag}: seed does not repeat`);
 }
 
-function checkRover(level, seed) {
-  const p = makeRover(level, seed), s = roverSpec(level), tag = `rover level ${level} seed ${seed}`;
-  if (p.kind === 'trace') {
-    const e = run({ ...p, goal: -1 }, p.given);
-    if (e.end !== 'short' || e.at !== p.answer || p.answer === p.start) fail(`${tag}: bad answer`);
-    return;
-  }
-  const best = solve(p, extraCards(p));
-  if (!best || run(p, best).end !== 'win') return fail(`${tag}: no answer`);
-  if (best.length > p.slots) fail(`${tag}: answer does not fit`);
-  if (best.length < s.min || best.length > s.max) fail(`${tag}: wrong length`);
-  if (p.kind === 'fix') {
-    if (run(p, p.given).end === 'win') fail(`${tag}: nothing to fix`);
-    let fixes = 0;
-    p.given.forEach((_, i) => { for (const w of 'UDLR') { const t = p.given.slice(); t[i] = w; if (run(p, t).end === 'win') fixes++; } });
-    if (fixes !== 1) fail(`${tag}: ${fixes} ways to fix it`);
-  }
-  if (p.kind === 'repeat' && solve(p).length <= p.slots) fail(`${tag}: repeat card not needed`);
-  if (p.kind === 'wall' && solve(p, ['x3']).length <= p.slots) fail(`${tag}: wall card not needed`);
-  if (p.kind === 'jobs' && !best.every(isArrow)) fail(`${tag}: odd card`);
+function checkSlide(level, seed) {
+  const p = makeSlide(level, seed), spec = slideSpec(level), tag = `slide level ${level} seed ${seed}`;
+  const ways = solveSlide(p);
+  if (!ways) return fail(`${tag}: no answer`);
+  if (ways.length !== p.best || p.best < spec.min || p.best > spec.max) fail(`${tag}: wrong length ${ways.length}`);
+  const end = ways.reduce((s, w) => slide(p, s, w), startState(p)); // play the answer
+  if (!isWin(p, end)) fail(`${tag}: answer does not reach the crystal`);
+  const extras = [...Object.keys(p.turns).map(Number), ...p.cracks, ...(p.wrench == null ? [] : [p.wrench])];
+  if ((p.wrench != null) !== spec.extras.includes('w') || !!Object.keys(p.turns).length !== spec.extras.includes('t') || !!p.cracks.length !== spec.extras.includes('c')) fail(`${tag}: wrong things on the ice`);
+  const cells = [p.start, p.goal, ...p.rocks, ...extras];
+  if (new Set(cells).size !== cells.length || cells.some((c) => c < 0 || c >= p.n * p.n)) fail(`${tag}: two things in one place`);
+  if (!allMatter(p)) fail(`${tag}: something on the ice is not needed`);
+  if (level <= 6 && !neverStuck(p)) fail(`${tag}: can get stuck`);
+  if (JSON.stringify(makeSlide(level, seed)) !== JSON.stringify(p)) fail(`${tag}: seed does not repeat`);
+  return null;
 }
 
 // The offline list in files.js must match what is really in the folder.
@@ -104,7 +99,7 @@ process.chdir(fileURLToPath(new URL('..', import.meta.url)));
 const games = {
   'Maze Moon (iPad)': (l, s) => checkMaze(l, s, 'pad'),
   'Maze Moon (iPhone)': (l, s) => checkMaze(l, s, 'phone'),
-  'Robot Rover': checkRover,
+  'Ice Slide': checkSlide,
 };
 for (const [name, check] of Object.entries(games)) {
   const t = Date.now(), before = bad;

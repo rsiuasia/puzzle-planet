@@ -11,7 +11,7 @@ import './world/create.js';
 import './world/map.js';
 import './world/parents.js';
 import './games/maze.js';
-import './games/rover.js';
+import './games/slide.js';
 
 const root = document.documentElement;
 function layout() {
@@ -53,7 +53,7 @@ navigator.storage?.persist?.().catch(() => {});
 (async () => {
   const back = device.resume, player = back && getPlayer(back.id);
   await Promise.race([document.fonts.load('600 20px Fredoka'), new Promise((r) => setTimeout(r, 2500))]).catch(() => {});
-  if (player && ['maze', 'rover'].includes(back.game) && player.puzzles[`${back.game}:${back.level}`]) {
+  if (player && ['maze', 'slide'].includes(back.game) && player.puzzles[`${back.game}:${back.level}`]) {
     ctx.set(player);
     await go(back.game, { level: back.level }); // the puzzle he was in when the app closed
   } else await go('who');
