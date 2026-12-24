@@ -1,0 +1,41 @@
+{
+  "note": "First version: 6 countries, 4 places each. cost = coins for the first visit; visited places stay free. art files are in art/.",
+  "countries": [
+    {"id":"japan","name":"Japan","continent":"Asia","cost":20,"km":2100,"capital":"Tokyo","hello":"Konnichiwa","fact":{"label":"Islands","value":"About 14,000"},"scene":"bg_japan",
+     "sites":[
+      {"id":"fuji","name":"Mount Fuji","art":"site_fuji","story":[["1707","The volcano erupts for the last time."],["2013","It joins the World Heritage list."],["Today","It is 3,776 metres tall, the tallest mountain in Japan."]],"wow":"Mount Fuji is a volcano. It is sleeping!"},
+      {"id":"himeji","name":"Himeji Castle","art":"site_himeji","scene":"bg_himeji","story":[["1333","A small fort is built on the hill."],["1609","The big white castle is finished."],["Today","Over 400 years old, and you can walk inside!"]],"wow":"People call it the White Heron Castle. It looks like a white bird!"},
+      {"id":"train","name":"Bullet train","art":"site_train","story":[["1959","Workers start building the fast track."],["1964","The first bullet train runs from Tokyo to Osaka."],["Today","The fastest ones go 320 km in one hour."]],"wow":"Its long nose helps it slide through the air."},
+      {"id":"torii","name":"Sea gate","art":"site_torii","story":[["1168","A great shrine is built over the sea."],["1875","The gate you see today is built."],["Today","The gate is about 16 metres tall."]],"wow":"At high tide the gate looks like it is floating!"}]},
+    {"id":"australia","name":"Australia","continent":"Oceania","cost":75,"km":7300,"capital":"Canberra","hello":"G'day","fact":{"label":"States","value":"6"},
+     "sites":[
+      {"id":"opera","name":"Sydney Opera House","art":"site_opera","story":[["1957","A design with giant shells wins a contest."],["1973","The Opera House opens."],["Today","More than 1 million tiles cover the roof."]],"wow":"The roof looks like the sails of a boat."},
+      {"id":"uluru","name":"Uluru","art":"site_uluru","story":[["Long ago","The Anangu people begin caring for this place."],["1985","The land is given back to the Anangu."],["Today","The rock is 348 metres tall."]],"wow":"At sunset the rock glows bright red."},
+      {"id":"reef","name":"Great Barrier Reef","art":"site_reef","story":[["Long ago","Tiny animals called corals start to build the reef."],["1981","It joins the World Heritage list."],["Today","It is about 2,300 km long."]],"wow":"Coral looks like a plant, but it is an animal!"},
+      {"id":"harbour","name":"Sydney Harbour Bridge","art":"site_harbour","story":[["1923","Building starts."],["1932","The bridge opens."],["Today","Cars, trains and people all cross it."]],"wow":"People call it the Coathanger. Can you see why?"}]},
+    {"id":"egypt","name":"Egypt","continent":"Africa","cost":85,"km":8700,"capital":"Cairo","hello":"Marhaba","fact":{"label":"Longest river","value":"The Nile"},
+     "sites":[
+      {"id":"pyramid","name":"Great Pyramid","art":"site_pyramid","story":[["4,500 years ago","It is built for King Khufu."],["For about 3,800 years","It is the tallest building in the world."],["Today","It has about 2 million stone blocks."]],"wow":"Many blocks weigh more than a car!"},
+      {"id":"sphinx","name":"The Sphinx","art":"site_sphinx","story":[["4,500 years ago","Workers carve it from one giant rock."],["Long ago","Sand covers it up to its neck."],["Today","It is 73 metres long."]],"wow":"It has a lion's body and a person's head."},
+      {"id":"nile","name":"Nile River","art":"site_nile","story":[["Long ago","Floods bring good soil, so farmers can grow food."],["1970","A huge dam is finished to control the water."],["Today","Most people in Egypt live near the river."]],"wow":"The Nile flows north, all the way to the sea."},
+      {"id":"karnak","name":"Karnak Temple","art":"site_karnak","story":[["4,000 years ago","The first part is built."],["For hundreds of years","Many kings make it bigger."],["Today","One hall has 134 giant columns."]],"wow":"Some columns are taller than a 5-floor building."}]},
+    {"id":"france","name":"France","continent":"Europe","cost":100,"km":9800,"capital":"Paris","hello":"Bonjour","fact":{"label":"Nickname","value":"The Hexagon"},
+     "sites":[
+      {"id":"eiffel","name":"Eiffel Tower","art":"site_eiffel","story":[["1887","Building starts."],["1889","It opens as the tallest tower in the world."],["Today","It is 330 metres tall."]],"wow":"On hot days the metal grows and the tower gets a little taller!"},
+      {"id":"louvre","name":"The Louvre","art":"site_louvre","story":[["About 1190","It starts as a fort."],["1793","It opens as a museum."],["1989","The glass pyramid opens."]],"wow":"The famous Mona Lisa painting lives here."},
+      {"id":"michel","name":"Mont-Saint-Michel","art":"site_michel","story":[["708","A small church is built on the rock."],["1023","Work starts on a big stone church."],["Today","A small town still sits on the rock."]],"wow":"When the tide is very high, the sea goes all around it."},
+      {"id":"arc","name":"Arc de Triomphe","art":"site_arc","story":[["1806","Napoleon asks for a giant arch."],["1836","After 30 years, it is finished."],["Today","It is about 50 metres tall."]],"wow":"12 big streets meet here, like a star."}]},
+    {"id":"usa","name":"United States","continent":"North America","cost":125,"km":12600,"capital":"Washington, D.C.","hello":"Hello","fact":{"label":"States","value":"50"},
+     "sites":[
+      {"id":"liberty","name":"Statue of Liberty","art":"site_liberty","story":[["1885","It comes from France by ship, in 350 pieces."],["1886","It opens in New York."],["Today","It is 93 metres tall with its base."]],"wow":"It was brown like a coin. Air and rain turned it green!"},
+      {"id":"golden","name":"Golden Gate Bridge","art":"site_golden","story":[["1933","Building starts."],["1937","The bridge opens."],["Today","It is about 2.7 km long."]],"wow":"It is orange so ships can see it in the fog."},
+      {"id":"canyon","name":"Grand Canyon","art":"site_canyon","story":[["Millions of years ago","A river starts to cut into the rock."],["1919","It becomes a national park."],["Today","It is about 446 km long."]],"wow":"The rocks at the bottom are older than the dinosaurs!"},
+      {"id":"launch","name":"Kennedy Space Center","art":"site_launch","story":[["1962","The space center opens."],["1969","Apollo 11 leaves here and lands on the Moon."],["Today","Rockets still fly to space from here."]],"wow":"Three astronauts flew on Apollo 11. Two walked on the Moon."}]},
+    {"id":"brazil","name":"Brazil","continent":"South America","cost":185,"km":18500,"capital":"Brasilia","hello":"Olá","fact":{"label":"Language","value":"Portuguese"},
+     "sites":[
+      {"id":"amazon","name":"Amazon River","art":"site_amazon","story":[["Long ago","People make their homes in the forest."],["1542","A boat crew travels down to the sea."],["Today","The river is about 6,400 km long."]],"wow":"The largest rainforest in the world grows around it."},
+      {"id":"christ","name":"Christ the Redeemer","art":"site_christ","story":[["1922","Building starts."],["1931","The statue is finished."],["Today","It is 30 metres tall, on top of a mountain."]],"wow":"Its arms are 28 metres wide, longer than two buses."},
+      {"id":"sugar","name":"Sugarloaf Mountain","art":"site_sugar","story":[["1817","The first known climber reaches the top."],["1912","The cable car opens."],["Today","It is 396 metres tall."]],"wow":"You can ride to the top in a glass cable car."},
+      {"id":"iguazu","name":"Iguazu Falls","art":"site_iguazu","story":[["Long ago","People name it Big Water."],["1939","Brazil makes a national park here."],["Today","There are about 275 waterfalls."]],"wow":"The falls are shared by Brazil and Argentina."}]}
+  ]
+}
