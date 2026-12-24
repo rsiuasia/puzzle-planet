@@ -1,0 +1,83 @@
+// The star map, the level page and "You did it".
+import { h, scene, topbar, img, svg, icon, rocket, button, soon, calm, art } from '../ui.js';
+import { register, go, bgArt } from '../router.js';
+import { ctx } from '../ctx.js';
+import { GAMES, gameOf } from '../levels.js';
+import { doneCount, isDone, openLevels, canPlay, PART_COST } from '../store.js';
+import { play } from '../sound.js';
+
+const passport = () => svg('<rect x="3" y="2" width="42" height="54" rx="7" fill="#D94A37"/><circle cx="24" cy="24" r="12" fill="none" stroke="#FFE08A" stroke-width="3.5"/><path d="M12 24h24M24 12q-8 12 0 24M24 12q8 12 0 24" fill="none" stroke="#FFE08A" stroke-width="2.5"/><path d="M14 46h20" stroke="#FFE08A" stroke-width="4"/>', 48, '0 0 48 58', 'dockpic');
+const bank = () => svg('<path d="M3 22L29 5l26 17Z" fill="#FFC93C"/><path d="M7 24h10v22H7ZM24 24h10v22H24ZM41 24h10v22H41Z" fill="#5B8DEF"/><rect x="2" y="46" width="54" height="9" rx="4" fill="#4A5796"/><circle cx="29" cy="15" r="4" fill="#fff"/>', 58, '0 0 58 58', 'dockpic');
+
+register('map', () => {
+  const p = ctx.player, title = `Where to, ${p.name}?`;
+  const planet = (g, i) => h('button.planet', { style: { '--x': g.x, '--y': g.y, '--i': i }, onclick: () => { play('tap'); g.ready ? go('levels', { game: g.id }) : soon(g.name, g.friend); } },
+    h('span.orb', img('pl_' + g.id)), h('span.plname', g.name), h('span.plcount', `${doneCount(p, g.id)} of 30`));
+  const dock = (label, pic, friend) => h('button.dockb', { onclick: () => { play('tap'); soon(label, friend); } }, pic, label);
+  const el = scene('space', 'map', topbar(ctx, { title, back: () => ctx.exit() }),
+    h('div.sky', h('div.skybox', GAMES.map(planet), h('div.myrocket', rocket(p)))),
+    h('nav.card.dock', dock('Friends', h('span.duo', img('head_Zoe_happy'), img('head_Isaac_happy'))), dock('My rocket', rocket(p)), dock('Passport', passport()), dock('Space Bank', bank())));
+  return {
+    el, say: title,
+    assets: [bgArt('space'), 'coin', ...GAMES.map((g) => 'pl_' + g.id), 'head_Zoe_happy', 'head_Isaac_happy', `rp_engine_${p.rocket.engine}_fire`, `rp_wings_${p.rocket.wings}`, `rp_body_${p.rocket.body}`, `rp_cock_${p.rocket.cock}`],
+    next: [bgArt('maze'), bgArt('mars')],
+  };
+});
+
+export const nextLevel = (p, game) => openLevels(p, game)[0] || 30;
+
+register('levels', ({ game }) => {
+  const p = ctx.player, g = gameOf(game), n = doneCount(p, game), next = nextLevel(p, game);
+  const start = (level) => { play('tap'); go(game, { level }); };
+  const dot = (_, i) => {
+    const level = i + 1, done = isDone(p, game, level);
+    if (level === next && !done) return h('button.lv.now', { 'aria-label': `Level ${level}, play next`, onclick: () => start(level) }, String(level));
+    if (done) return h('button.lv.done', { 'aria-label': `Level ${level}, done`, onclick: () => start(level) }, String(level), icon('check', 22, 5));
+    if (canPlay(p, game, level)) return h('button.lv', { 'aria-label': `Level ${level}`, onclick: () => start(level) }, String(level));
+    return h('button.lv.lock', { 'aria-label': `Level ${level}, locked`, disabled: true }, icon('lock', 34, 3));
+  };
+  const el = scene(g.bg, 'levels', topbar(ctx, { title: g.name, back: () => go('map') }),
+    h('div.lvhead', img('pl_' + game), h('div', h('strong', `${n} ${g.count[n === 1 ? 0 : 1]}`), h('br'), n === 30 ? 'You finished them all!' : `Next: ${g.about(next)}`)),
+    h('div.lvgrid', Array.from({ length: 30 }, dot)), h('div.grow'),
+    button(`Play level ${next}`, { kind: 'gold', ic: 'play', cls: 'big.mid', onclick: () => start(next) }));
+  return { el, assets: [bgArt(g.bg), 'pl_' + game, 'coin'], next: game === 'maze' ? ['rover', 'gem', 'head_Zoe_happy'] : ['tile_a', 'tile_b', 'rock_1', 'rock_2', 'rock_3', 'rover', 'gem', 'full_Hog_happy'] };
+});
+
+const PART_NAME = { engine: 'Engine', boost: 'Boosters', body: 'Body', wings: 'Wings', cock: 'Cockpit' };
+
+function flyCoins(from, to, done) {
+  const a = from.getBoundingClientRect(), b = to.getBoundingClientRect(), layer = document.getElementById('app');
+  if (calm() || !a.width) return done();
+  const size = b.width;
+  const runs = [0, 1, 2, 3, 4].map((i) => {
+    const c = h('img.flycoin', { src: art('coin'), alt: '', style: { width: size + 'px', height: size + 'px', left: a.left + a.width / 2 - size / 2 + 'px', top: a.top + a.height / 2 - size / 2 + 'px' } });
+    layer.append(c);
+    const dx = b.left + b.width / 2 - a.left - a.width / 2, dy = b.top + b.height / 2 - a.top - a.height / 2;
+    const run = c.animate([{ transform: 'none', opacity: 0 }, { transform: `translate(${(i - 2) * size * 0.7}px, ${-size * 1.3}px)`, opacity: 1, offset: 0.35 }, { transform: `translate(${dx}px, ${dy}px) scale(.8)`, opacity: 1 }], { duration: 850, delay: i * 90, easing: 'ease-in-out', fill: 'both' });
+    return run.finished.catch(() => {}).then(() => { c.remove(); play('coin'); });
+  });
+  Promise.all(runs).then(done);
+}
+
+register('done', ({ game, level, pay }) => {
+  const p = ctx.player, title = `You did it, ${p.name}!`;
+  const key = PART_NAME[p.rocket.goal] ? p.rocket.goal : 'engine', to = p.rocket[key] + 1;
+  const cost = PART_COST[to], left = cost - p.coins;
+  const pic = key === 'engine' ? `eng_${Math.min(to, 5)}` : `pt_${key}`;
+  const askMore = h('button.askmore', { onclick: (e) => { play('tap'); e.currentTarget.textContent = `${left} more ${left === 1 ? 'coin' : 'coins'}!`; } }, 'How many more do you need?');
+  const big = img('coin');
+  const el = scene('moon', 'done', topbar(ctx, { back: () => go('levels', { game }) }),
+    h('div.cols', img('full_Hog_happy', 'hog', 'Captain Xiao Li'), h('div.dcol',
+      h('h1.big.fit', h('span', 'You did it, '), h('span.nm', p.name + '!')),
+      h('div.card.dcard', h('div.plus5', big, `+${pay}`),
+        cost && h('div.goal', img(pic), h('div', h('span', `${PART_NAME[key]} level ${to}: ${Math.min(p.coins, cost)} of ${cost}`), h('div.track', h('i', { style: { width: Math.min(100, (p.coins / cost) * 100) + '%' } })))),
+        cost && (left > 0 ? askMore : h('div.askmore.flat', 'You have enough coins for it!'))),
+      h('div.dbtns', button('Next puzzle', { kind: 'gold', ic: 'play', cls: 'big', onclick: () => go(game, { level: isDone(p, game, 30) && doneCount(p, game) === 30 ? level : nextLevel(p, game) }) }),
+        button('My rocket', { cls: 'big.navy', onclick: () => soon('My rocket') })))));
+  const pill = el.querySelector('.pill'), num = pill.querySelector('b');
+  num.textContent = p.coins - pay;
+  return {
+    el, say: `You did it, ${p.name}! ${pay} coins.`, assets: [bgArt('moon'), 'full_Hog_happy', 'coin', pic], next: [bgArt(gameOf(game).bg)],
+    shown: () => { play('win'); setTimeout(() => flyCoins(big, pill.querySelector('img'), () => { num.textContent = p.coins; pill.classList.add('pop'); }), calm() ? 0 : 450); },
+  };
+});
