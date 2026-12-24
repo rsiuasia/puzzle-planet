@@ -47,7 +47,7 @@ const facts = (p) => t('{coins} coins, {levels} levels', { coins: p.coins, level
 
 async function restoreFrom(file) {
   const b = readBackup(await file.text());
-  const say1 = (title, text) => { const d = dialog([h('h2', title), h('p', text), h('div.row', h('button.plain.dark', { onclick: () => d.close() }, t('OK')))], { cls: 'ask' }); };
+  const say1 = (title, text) => { const d = dialog([h('h2', title), h('p', text), h('div.row', h('button.plain.dark', { onclick: () => d.close() }, t('OK')))], { cls: 'confirm' }); };
   if (!b) return say1(t('This file does not work'), t('It is not a Puzzle Planet backup, or it is damaged. Nothing was changed.'));
   const total = new Set([...allPlayers(), ...b.players].map((p) => p.id)).size;
   const when = new Date(b.saved);
@@ -58,13 +58,13 @@ async function restoreFrom(file) {
   const full = total > MAX_PLAYERS;
   const d = dialog([h('h2', t('Restore this backup?')), !Number.isNaN(+when) && h('p', t('Saved {when}', { when: when.toLocaleString(zh() ? 'zh-TW' : 'en-US', { dateStyle: 'medium', timeStyle: 'short' }) })), h('div.scroll.short', b.players.map(row)),
     full && h('p.warn', t('That would make {total} players. There is room for {max}. Delete a player first.', { total, max: MAX_PLAYERS })),
-    h('div.row', h('button.plain', { onclick: () => d.close() }, t('Cancel')), !full && h('button.plain.dark', { onclick: () => { restoreBackup(b); d.close(); go('parents'); } }, t('Restore')))], { cls: 'ask' });
+    h('div.row', h('button.plain', { onclick: () => d.close() }, t('Cancel')), !full && h('button.plain.dark', { onclick: () => { restoreBackup(b); d.close(); go('parents'); } }, t('Restore')))], { cls: 'confirm' });
 }
 
 function editNames() {
   const field = (f) => h('label.frow', img(`head_${f}_happy`), h('input', { type: 'text', maxlength: '14', value: friendName(f), 'aria-label': f, autocomplete: 'off', spellcheck: 'false',
     onchange: (e) => { const v = e.target.value.trim(); if (v && v !== f) device.names[f] = v; else delete device.names[f]; e.target.value = friendName(f); saveDevice(); }, onblur: () => window.scrollTo(0, 0) }));
-  const d = dialog([h('h2', t('Friend names')), h('div.scroll', FRIENDS.map(field)), h('div.row', h('button.plain.dark', { onclick: () => { document.activeElement?.blur?.(); d.close(); } }, t('Done')))], { cls: 'ask', tapOut: false });
+  const d = dialog([h('h2', t('Friend names')), h('div.scroll', FRIENDS.map(field)), h('div.row', h('button.plain.dark', { onclick: () => { document.activeElement?.blur?.(); d.close(); } }, t('Done')))], { cls: 'confirm', tapOut: false });
 }
 
 register('parents', () => {

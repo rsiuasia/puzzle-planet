@@ -134,7 +134,7 @@ export function ask(title, text, yes, no, { danger = false } = {}) {
   return new Promise((done) => {
     let answer = false;
     const d = dialog([h('h2', title), text && h('p', text), h('div.row', h('button.plain', { onclick: () => d.close() }, no),
-      h(`button.plain.${danger ? 'danger' : 'dark'}`, { onclick: () => { answer = true; d.close(); } }, yes))], { cls: 'ask', onclose: () => done(answer) });
+      h(`button.plain.${danger ? 'danger' : 'dark'}`, { onclick: () => { answer = true; d.close(); } }, yes))], { cls: 'confirm', onclose: () => done(answer) });
   });
 }
 export const soon = (what, friend) => speech(friend ? `head_${friend}_happy` : 'full_Hog_happy', friend ? t("Hi, I'm {friend}! {what} opens soon.", { friend: friendName(friend), what }) : t('{what} opens soon.', { what }));
