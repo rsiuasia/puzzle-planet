@@ -9,6 +9,11 @@ import { makeSignal, fits, equal, possible } from '../js/games/signal.gen.js';
 import { makeLineup, singles, NUM } from '../js/games/lineup.gen.js';
 import { makeCopycat, gridOf, manyOf, kindsOf, picturesOf } from '../js/games/copycat.gen.js';
 import { makeMemory, memorySpec, cardOf, value } from '../js/games/memory.gen.js';
+import { makeRepair, repairSpec, nextStep, snap, polyOf } from '../js/games/repair.gen.js';
+import { PIECES, PICTURES, shared, area } from '../js/games/tangram.js';
+import { makeShop, kindsOf as shopKinds, wordsOf, nameOf, ITEMS } from '../js/games/shop.gen.js';
+import { SCENES } from '../js/games/jigsaw.list.js';
+import { growth, takenOut, visit, openVault, inVault } from '../js/world/bank.data.js';
 import { setLang, missing, t as tr } from '../js/i18n.js';
 import { ZH } from '../js/i18n.zh.js';
 import { PARTS, TRIPS } from '../js/world/rocket.data.js';
@@ -182,6 +187,58 @@ function checkMemory(level, seed) {
   if (!cardOf(q, groups * size - 1)) fail(`${tag}: no last card`);
 }
 
+// Rocket Repair: the 7 pieces fill the picture, and following the hints from the start finishes it.
+function checkRepair(level, seed) {
+  const picture = seed % 3 ? seed % PICTURES.length : level - 1, q = makeRepair(level, seed, picture), spec = repairSpec(level), tag = `repair level ${level} seed ${seed} picture ${picture}`;
+  const polys = q.answer.map((a) => polyOf(a.id, a));
+  if (new Set(q.answer.map((a) => a.id)).size !== 7 || Math.abs(polys.reduce((s, p) => s + Math.abs(area(p)), 0) - 32) > 1e-6 || q.cells.length !== 128) fail(`${tag}: not all 7 pieces`);
+  polys.forEach((p, i) => polys.slice(i + 1).forEach((o) => { if (shared(p, o) > 1e-6) fail(`${tag}: two pieces overlap`); }));
+  if (q.start.filter((p) => !p.on).length !== spec.pieces) fail(`${tag}: wrong number of pieces to place`);
+  const now = q.start.map((p) => ({ ...p }));
+  for (let i = 0; i < spec.pieces; i++) {
+    const step = nextStep(q, now), to = step?.at && snap(q, step.id, { ...step.at, x: step.at.x + 0.3, y: step.at.y - 0.25 }, now);
+    if (!to) return fail(`${tag}: the hint does not work`);
+    now[step.id] = { ...to, on: true };
+  }
+  return null;
+}
+
+// Space Shop: every sum is worked out again in another way, a bill has one wrong line, a budget has 2 to 8 answers.
+function checkShop(level, seed) {
+  for (let turn = 0; turn < 3; turn++) {
+    const q = makeShop(level, seed, turn, seed % 2), tag = `shop level ${level} seed ${seed} question ${turn + 1} (${shopKinds(level)[turn]})`, bills = q.items.reduce((s, x) => { let c = s; for (let i = 0; i < x.many; i++) c += x.price; return c; }, 0);
+    if (new Set(q.items.map((x) => x.n)).size !== q.items.length || q.items.some((x) => !ITEMS[x.n] || !existsSync(`art/${x.n}.webp`) || !(x.price > 0))) fail(`${tag}: things`);
+    if (q.kind === 'budget') {
+      let n = 0;
+      const p = q.items.map((x) => x.price), ways = Array(q.money + 1).fill(0); ways[0] = 1;
+      for (const x of p) for (let m = x; m <= q.money; m++) ways[m] += ways[m - x];
+      n = ways[q.money];
+      if (n !== q.ways.length || n < 2 || n > 8 || new Set(q.ways.map(String)).size !== n || new Set(p).size !== p.length) fail(`${tag}: ${n} answers, not ${q.ways.length}`);
+      if (q.ways.some((w) => w.reduce((s, k, i) => s + k * p[i], 0) !== q.money)) fail(`${tag}: a way does not add up`);
+    } else if (q.kind === 'bill') {
+      const wrong = q.items.map((x, i) => x.price * x.many !== q.said[i]); wrong.push(q.said[0] + q.said[1] + q.said[2] !== q.said[3]);
+      if (wrong.filter(Boolean).length !== 1 || !wrong[q.wrong]) fail(`${tag}: not exactly one wrong line`);
+    } else {
+      if (q.answer !== (q.pay ? q.pay - bills : bills) || q.answer < 1 || q.answer > 999) fail(`${tag}: wrong answer`);
+      if (q.kind === 'give') { // the fewest pieces, found by trying all sums
+        const best = [0]; for (let m = 1; m <= q.answer; m++) best[m] = 1 + Math.min(...[50, 20, 10, 5, 1].filter((c) => c <= m).map((c) => best[m - c]));
+        if (q.coins.length !== best[q.answer] || q.coins.reduce((a, b) => a + b) !== q.answer || q.coins.some((c) => c >= q.pay)) fail(`${tag}: not the fewest notes`);
+      }
+    }
+    if (JSON.stringify(makeShop(level, seed, turn, seed % 2)) !== JSON.stringify(q)) fail(`${tag}: seed does not repeat`);
+  }
+}
+
+// Space Bank: the numbers of the plan, skipped days, day 8 and a clock that goes back.
+function checkBank() {
+  const v = openVault(100, '2026-02-26'), at = (day, from = v) => visit(from, day);
+  if (growth(100).join() !== '100,110,121,133,146,160,176,193,212' || takenOut(100) !== 180) fail('bank: growth');
+  if (inVault(at('2026-02-26')) !== 100 || inVault(at('2026-02-27')) !== 110 || inVault(at('2026-03-03')) !== 160 || inVault(at('2027-01-01')) !== 212) fail('bank: days');
+  const later = at('2026-03-01'), back = at('2026-02-10', later);
+  if (inVault(back) !== 133 || inVault(at('2026-02-10', back)) !== 133 || inVault(at('2026-02-28', later)) !== 133 || inVault(at('2026-03-01', at('2026-02-28', later))) !== 133) fail('bank: clock went back');
+  console.log('ok   Space Bank');
+}
+
 // Every word in the game has a Chinese one, with the same { } places. The makers run in Chinese too.
 function checkWords() {
   const keys = new Set(), walk = (dir) => readdirSync(dir).forEach((f) => {
@@ -197,10 +254,14 @@ function checkWords() {
   for (const g of GAMES) { tr(g.name); for (const c of g.count || []) tr(c); for (let l = 1; l <= 30 && g.about; l++) g.about(l); }
   for (const p of PARTS) [p.name, p.title, ...p.kinds].forEach((x) => tr(x));
   for (const x of TRIPS) [x.name, x.label, ...x.facts].forEach((y) => tr(y));
-  for (const n of Object.values(NAME)) tr(n);
+  for (const n of [...Object.values(NAME), ...Object.values(ITEMS), ...PICTURES.map((p) => p.name), ...SCENES.map((s) => s[1])]) tr(n);
+  for (const word of ['big triangle', 'middle triangle', 'small triangle', 'square', 'slanted piece', 'Checkout', 'Budget Mission', 'Shopkeeper', 'Check the bill']) tr(word);
+  for (const m of readFileSync('js/games/shop.js', 'utf8').match(/const NEWS = \{[\s\S]*?\};/)[0].matchAll(/: '([^']+)'/g)) tr(m[1]);
   for (const x of [...Object.values(lineup.tags), ...Object.values(NUM)]) [x.say, x.no, x.ask].filter(Boolean).forEach((y) => tr(y));
   for (let level = 1; level <= 30; level++) for (let i = 0; i < 40; i++) for (let turn = 0; turn < 3; turn++) {
     const seed = level * 100003 + i * 7919 + 1, s = makeSignal(level, seed, turn), l = makeLineup(level, seed, turn, 0, lineup), c = makeCopycat(level, seed, turn, 0, 'pad');
+    const shop = makeShop(level, seed, turn);
+    if (!['budget', 'bill', 'give'].includes(shop.kind)) { const w = wordsOf(shop, '小星'); for (const x of [w.ask, w.demo, w.yes, ...w.help, ...shop.items.map(nameOf)]) if (/[A-Za-z{}]|undefined/.test(x)) fail(`words: "${x}" is not all Chinese`); }
     for (const w of [s.yes, s.hint, s.hint2, ...(s.words ? s.gaps[0].options : []), ...l.reasons.map((r) => r.say), ...c.odd.flatMap((o) => [o.where, o.yes])]) if (/[A-Za-z{}]|undefined/.test(w)) fail(`words: "${w}" is not all Chinese`);
   }
   for (const k of missing) fail(`words: no Chinese for "${k}"`);
@@ -230,6 +291,8 @@ const games = {
   'Alien Lineup': checkLineup,
   'Copycat Comet': checkCopycat,
   'Memory Planet': checkMemory,
+  'Rocket Repair': checkRepair,
+  'Space Shop': checkShop,
 };
 const only = process.argv.slice(2).map((w) => w.toLowerCase());
 for (const [name, check] of Object.entries(games)) {
@@ -238,6 +301,7 @@ for (const [name, check] of Object.entries(games)) {
   for (let level = 1; level <= 30; level++) for (let i = 0; i < PER_LEVEL; i++) check(level, level * 100003 + i * 7919 + 1);
   console.log(`${bad === before ? 'ok  ' : 'BAD '} ${name}: 30 levels x ${PER_LEVEL} puzzles, ${((Date.now() - t) / 1000).toFixed(1)} s`);
 }
+if (!only.length || only.includes('bank')) checkBank();
 if (!only.length || only.includes('words')) checkWords();
 checkFiles();
 console.log(bad ? `\n${bad} problems found.` : '\nAll good.');
