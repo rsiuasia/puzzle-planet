@@ -160,7 +160,7 @@ input::placeholder { color: #7883B4; opacity: 1; }
 .wide .sky { flex: 1; display: grid; place-items: center; } .wide .skybox { position: relative; width: 110.8rem; height: 55.6rem; }
 .wide .planet { position: absolute; left: calc(var(--x) * .1rem); top: calc(var(--y) * .1rem); width: 22rem; }
 .wide .orb img { width: 23.6rem; height: 23.6rem; margin: -4.9rem -3rem -1.1rem; } .wide .plname { font-size: 2.5rem; margin-top: .2rem; } .wide .plcount { font-size: 1.8rem; }
-.wide .myrocket { position: absolute; left: 73rem; top: 19rem; } .wide .myrocket .rocket { width: 11.6rem; } .myrocket .rocket { rotate: 14deg; } .myrocket { animation: float 4s ease-in-out infinite; }
+.wide .myrocket { position: absolute; left: 95rem; top: 19rem; } .wide .myrocket .rocket { width: 11.6rem; } .myrocket .rocket { rotate: 14deg; } .myrocket { animation: float 4s ease-in-out infinite; }
 .wide .dock { align-self: center; width: 94rem; border-radius: 3.6rem; padding: 1.4rem 2rem; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.4rem; }
 .wide .dockb { min-height: 6.6rem; gap: 1.4rem; font-size: 2.3rem; } .dockb .rocket { width: 5.5rem; margin: -.7rem; } .duo img { width: 5rem; height: 5rem; } .duo img + img { width: 5.4rem; height: 5.4rem; margin-left: -1.8rem; }
 .tall .sky { flex: 1; min-height: 0; } .tall .skybox { height: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); justify-items: center; align-content: space-evenly; align-items: center; }

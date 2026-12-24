@@ -27,9 +27,9 @@ register('who', () => {
     h('div.pcards', players.map(card),
       players.length < MAX_PLAYERS && h('button.newp', { onclick: () => { play('tap'); go('create'); } }, plus(), t('New explorer'))),
     inTab && h('div.card.tabcard', img('it_rocket'), h('span', players.length ? t('Add to Home Screen to play full screen. It keeps its own players.') : t('Add to Home Screen first, then make your explorer.'))),
-    h('div.whoart', img('full_Hog_happy', 'hog', t('Captain Xiao Li')), img('rover', 'rov')));
+    h('div.whoart', img('full_Isaac_happy', 'hog'), img('rover', 'rov')));
   return {
-    el, assets: [bgArt('moon'), 'coin', 'full_Hog_happy', 'rover', ...players.map((p) => 'av_helmet_' + p.helmet)],
+    el, assets: [bgArt('moon'), 'coin', 'full_Isaac_happy', 'rover', ...players.map((p) => 'av_helmet_' + p.helmet)],
     next: [bgArt('space'), 'pl_maze', 'pl_slide', 'pl_signal', 'pl_lineup', 'pl_copycat', 'pl_repair', 'pl_shop'],
     say: t("Who's flying today?"), shown: useNewVersion,
   };

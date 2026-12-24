@@ -31,10 +31,10 @@ export const GAMES = [
   { id: 'maze', name: 'Maze Moon', bg: 'maze', friend: 'Zoe', x: 0, y: 14, ready: true, count: ['{n} maze solved', '{n} mazes solved'], about: mazeNext },
   { id: 'slide', name: 'Ice Slide', bg: 'ice', friend: 'Pluto', x: 226, y: 30, ready: true, count: ['{n} puzzle solved', '{n} puzzles solved'], about: (l) => t(SLIDE_NEXT[slideSpec(l).kind]) },
   { id: 'signal', name: 'Signal Station', bg: 'signal', friend: 'Mona', x: 14, y: 304, ready: true, count: SETS, about: band(SIGNAL_NEXT) },
-  { id: 'lineup', name: 'Alien Lineup', bg: 'green', friend: 'Elena', x: 882, y: 26, ready: true, count: SETS, about: band(LINEUP_NEXT) },
+  { id: 'lineup', name: 'Alien Lineup', bg: 'green', friend: 'Elena', x: 688, y: 26, ready: true, count: SETS, about: band(LINEUP_NEXT) },
   { id: 'copycat', name: 'Copycat Comet', bg: 'comet', friend: 'Isaac', x: 456, y: 8, ready: true, count: SETS, about: band(COPYCAT_NEXT) },
   { id: 'memory', name: 'Memory Planet', bg: 'mars', x: 246, y: 306, ready: true, count: SETS, about: band(MEMORY_NEXT) },
   { id: 'repair', name: 'Rocket Repair', bg: 'dock', friend: 'Hazel', x: 476, y: 296, ready: true, count: ['{n} thing fixed', '{n} things fixed'], about: band(REPAIR_NEXT) },
-  { id: 'shop', name: 'Space Shop', bg: 'shop', friend: 'Ryan', x: 872, y: 304, ready: true, count: SETS, about: band(SHOP_NEXT) },
+  { id: 'shop', name: 'Space Shop', bg: 'shop', friend: 'Ryan', x: 704, y: 304, ready: true, count: SETS, about: band(SHOP_NEXT) },
 ];
 export const gameOf = (id) => GAMES.find((g) => g.id === id);
