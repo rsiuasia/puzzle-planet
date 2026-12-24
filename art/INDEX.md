@@ -105,3 +105,7 @@ coin, gem (crystal), house (Ryan at home), rover, rover_broken, tri (the turning
 ## Ice Slide (recolored from the Mars pictures)
 
 `bg_ice_t` 585x1266, `bg_ice_w` 1180x820, `pl_slide` 440x440, `rock_ice_1` 240x240, `rock_ice_2` 240x240, `rock_ice_3` 240x240
+
+## Memory Planet (put together from the Mars planet, the star and a friend's head)
+
+`pl_memory` 440x440
