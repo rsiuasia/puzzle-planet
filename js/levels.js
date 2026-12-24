@@ -15,12 +15,19 @@ function mazeNext(level) {
 }
 const SLIDE_NEXT = { plain: 'stop on the crystal', wrench: 'find the wrench', turn: 'arrows that turn you', crack: 'ice that breaks', mix: 'everything together' };
 
+const SETS = ['level finished', 'levels finished'];
+// [last level, words]
+const band = (list) => (level) => list.find(([to]) => level <= to)[1];
+const SIGNAL_NEXT = [[5, 'patterns and counting'], [10, 'things that turn'], [15, 'two changes at once'], [20, 'patterns that grow'], [25, 'times tables'], [30, 'two gaps and secret rules']];
+const LINEUP_NEXT = [[5, 'colors and shapes'], [11, 'what they are'], [17, 'what they do'], [24, 'numbers'], [30, 'two rules at once']];
+const COPYCAT_NEXT = [[4, 'find the odd one'], [9, '9 look-alikes'], [16, '12 look-alikes'], [19, '16 look-alikes'], [30, 'two are different']];
+
 export const GAMES = [
   { id: 'maze', name: 'Maze Moon', bg: 'maze', friend: 'Zoe', x: 0, y: 14, ready: true, count: ['maze solved', 'mazes solved'], about: mazeNext },
   { id: 'slide', name: 'Ice Slide', bg: 'ice', friend: 'Pluto', x: 262, y: 168, ready: true, count: ['puzzle solved', 'puzzles solved'], about: (l) => SLIDE_NEXT[slideSpec(l).kind] },
-  { id: 'signal', name: 'Signal Station', bg: 'signal', friend: 'Mona', x: 20, y: 308 },
-  { id: 'lineup', name: 'Alien Lineup', bg: 'green', friend: 'Elena', x: 850, y: 34 },
-  { id: 'copycat', name: 'Copycat Comet', bg: 'comet', friend: 'Isaac', x: 444, y: 26 },
+  { id: 'signal', name: 'Signal Station', bg: 'signal', friend: 'Mona', x: 20, y: 308, ready: true, count: SETS, about: band(SIGNAL_NEXT) },
+  { id: 'lineup', name: 'Alien Lineup', bg: 'green', friend: 'Elena', x: 850, y: 34, ready: true, count: SETS, about: band(LINEUP_NEXT) },
+  { id: 'copycat', name: 'Copycat Comet', bg: 'comet', friend: 'Isaac', x: 444, y: 26, ready: true, count: SETS, about: band(COPYCAT_NEXT) },
   { id: 'repair', name: 'Rocket Repair', bg: 'dock', friend: 'Hazel', x: 560, y: 288 },
   { id: 'shop', name: 'Space Shop', bg: 'shop', friend: 'Ryan', x: 860, y: 302 },
 ];

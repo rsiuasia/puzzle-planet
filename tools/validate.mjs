@@ -1,9 +1,14 @@
 // Makes 200 puzzles for every level of every finished game and checks that each one can be solved
 // (a maze has exactly one right road, an ice puzzle has the promised number of slides). Run before every push:  node tools/validate.mjs
+// Only some games:  node tools/validate.mjs maze ice
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { makeMaze, mazeSpec, canMove, neighbor, DIRS, nextRoute } from '../js/games/maze.gen.js';
 import { makeSlide, slideSpec, slide, startState, solveSlide, isWin, neverStuck, allMatter } from '../js/games/slide.gen.js';
+import { makeSignal, fits, equal, possible } from '../js/games/signal.gen.js';
+import { makeLineup, singles, NUM } from '../js/games/lineup.gen.js';
+import { makeCopycat, gridOf } from '../js/games/copycat.gen.js';
+import { NAME } from '../js/names.js';
 
 const PER_LEVEL = 200;
 let bad = 0;
@@ -84,6 +89,74 @@ function checkSlide(level, seed) {
   return null;
 }
 
+// Signal Station: 3 questions. Only one of the 3 answers may fit any rule he could think of.
+function checkSignal(level, seed) {
+  const kinds = new Set();
+  for (let turn = 0; turn < 3; turn++) {
+    const q = makeSignal(level, seed, turn, seed % 2), tag = `signal level ${level} seed ${seed} question ${turn + 1}`;
+    kinds.add(q.kind);
+    if (q.cells.length !== 6 || !fits(q.cells)) fail(`${tag}: the row follows no rule`);
+    q.gaps.forEach((g, k) => {
+      if (g.options.length !== 3 || new Set(g.options.map((o) => JSON.stringify(o))).size !== 3) fail(`${tag}: needs 3 different answers`);
+      if (q.words) { // read the rules in words and try them
+        const works = g.options.map((t) => {
+          const f = t.split(', then ').map((s) => { const n = +s.match(/\d+/)?.[0]; return /^double/i.test(s) ? (v) => v * 2 : /take/i.test(s) ? (v) => v - n : (v) => v + n; });
+          const both = /^Double/.test(t) ? [(v) => f[1](f[0](v))] : f;
+          return q.cells.every((v, i) => !i || both[(i - 1) % both.length](q.cells[i - 1]) === v);
+        });
+        if (works.filter(Boolean).length !== 1 || !works[g.right]) fail(`${tag}: not exactly one right rule`);
+        return;
+      }
+      if (!equal(g.options[g.right], q.cells[g.i])) fail(`${tag}: wrong answer marked right`);
+      const other = q.gaps[k + 1]?.i, right = g.options.filter((o) => possible(q, g.i, o, other));
+      if (right.length !== 1) fail(`${tag}: ${right.length} right answers`);
+    });
+    if (q.gaps.length !== (level >= 26 && !q.words ? 2 : 1)) fail(`${tag}: wrong number of gaps`);
+    if (JSON.stringify(makeSignal(level, seed, turn, seed % 2)) !== JSON.stringify(q)) fail(`${tag}: seed does not repeat`);
+  }
+  if (kinds.size !== 3) fail(`signal level ${level} seed ${seed}: pictures, shapes and numbers must all be there`);
+}
+
+// Alien Lineup: one odd card, one true reason, and no other card that could be the odd one.
+const lineup = JSON.parse(readFileSync(new URL('../data/lineup.json', import.meta.url), 'utf8'));
+for (const name of Object.keys(lineup.pictures)) if (!NAME[name] || !existsSync(new URL(`../art/${name}.webp`, import.meta.url))) fail(`lineup.json: ${name} has no name or picture`);
+function checkLineup(level, seed) {
+  const rules = new Set();
+  for (let turn = 0; turn < 3; turn++) {
+    const q = makeLineup(level, seed, turn, seed % 2, lineup), tag = `lineup level ${level} seed ${seed} question ${turn + 1}`, tags = q.numbers ? NUM : lineup.tags;
+    const sure = (c, id) => (q.numbers ? tags[id].test(c) : lineup.pictures[c].yes.includes(id)), maybe = (c, id) => !q.numbers && lineup.pictures[c].maybe.includes(id);
+    rules.add(q.rule.join('+'));
+    if (new Set(q.cards).size !== 4) fail(`${tag}: needs 4 different cards`);
+    q.cards.forEach((c, i) => {
+      const all = q.rule.every((id) => sure(c, id)), none = q.rule.some((id) => !sure(c, id) && !maybe(c, id));
+      if (i === q.odd ? !none : !all) fail(`${tag}: ${c} breaks the rule`);
+      if (i !== q.odd) for (const id of Object.keys(tags)) { const s = singles(tags, lineup, q.cards, i, id); if (s === 'no' || (s === 'only' && tags[id].strong)) fail(`${tag}: ${c} could be the odd one (${id})`); }
+    });
+    if (q.reasons.length !== 3 || new Set(q.reasons.map((r) => r.say)).size !== 3) fail(`${tag}: needs 3 different reasons`);
+    q.wrong.forEach((ids, k) => { // could this reason be true for the other three?
+      const holds = q.cards.every((c, i) => i === q.odd || ids.every((id) => sure(c, id) || maybe(c, id)));
+      if (holds !== (k === q.right)) fail(`${tag}: reason ${k + 1} is ${holds ? 'also true' : 'false'}`);
+    });
+  }
+  if (rules.size !== 3) fail(`lineup level ${level} seed ${seed}: the same rule twice`);
+}
+
+// Copycat Comet: the right number of cards, one or two of them different, and every picture is there.
+function checkCopycat(level, seed) {
+  for (const device of ['pad', 'phone']) for (let turn = 0; turn < 3; turn++) {
+    const q = makeCopycat(level, seed, turn, seed % 2, device), tag = `copycat ${device} level ${level} seed ${seed} question ${turn + 1}`;
+    if (q.n !== gridOf(level, device) || (device === 'phone' && q.n > 16)) fail(`${tag}: wrong size`);
+    if (q.odd.length !== (level >= 20 ? 2 : 1) || new Set(q.odd.map((o) => o.at)).size !== q.odd.length || q.odd.some((o) => o.at < 0 || o.at >= q.n)) fail(`${tag}: wrong different cards`);
+    for (const o of q.odd) {
+      if (o.how === 'pic' ? !o.pic || o.pic === q.base : o.how === 'turn' ? Math.abs(o.deg) < 8 : o.how === 'small' ? !(o.k < 0.9) : o.how === 'star' ? !(o.k > 0.14) : o.how !== 'flip') fail(`${tag}: the difference cannot be seen`);
+      if (!o.where || !o.yes) fail(`${tag}: no words`);
+    }
+    if (q.kind === 'pic' && q.odd.length > 1 && q.odd[0].pic === q.odd[1].pic) fail(`${tag}: the same change twice`);
+    for (const n of [q.base, ...q.odd.map((o) => o.pic).filter(Boolean)]) if (!existsSync(`art/${n}.webp`)) fail(`${tag}: no picture ${n}`);
+    if (new Set(q.order).size !== q.n) fail(`${tag}: hint order`);
+  }
+}
+
 // The offline list in files.js must match what is really in the folder.
 function checkFiles() {
   const listed = new Set(JSON.parse(readFileSync('files.js', 'utf8').match(/\[[\s\S]*\]/)[0].replace(/,\s*\]/, ']')));
@@ -100,8 +173,13 @@ const games = {
   'Maze Moon (iPad)': (l, s) => checkMaze(l, s, 'pad'),
   'Maze Moon (iPhone)': (l, s) => checkMaze(l, s, 'phone'),
   'Ice Slide': checkSlide,
+  'Signal Station': checkSignal,
+  'Alien Lineup': checkLineup,
+  'Copycat Comet': checkCopycat,
 };
+const only = process.argv.slice(2).map((w) => w.toLowerCase());
 for (const [name, check] of Object.entries(games)) {
+  if (only.length && !only.some((w) => name.toLowerCase().includes(w))) continue;
   const t = Date.now(), before = bad;
   for (let level = 1; level <= 30; level++) for (let i = 0; i < PER_LEVEL; i++) check(level, level * 100003 + i * 7919 + 1);
   console.log(`${bad === before ? 'ok  ' : 'BAD '} ${name}: 30 levels x ${PER_LEVEL} puzzles, ${((Date.now() - t) / 1000).toFixed(1)} s`);

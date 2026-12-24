@@ -2,6 +2,7 @@
 import { go, relayout, currentName } from './router.js';
 import { loadAll, device, warnings, getPlayer } from './store.js';
 import { ctx } from './ctx.js';
+import { gameOf } from './levels.js';
 import { startVoice, unlockVoice, hush } from './voice.js';
 import { unlockSound } from './sound.js';
 import { dialog, h } from './ui.js';
@@ -10,8 +11,13 @@ import './world/who.js';
 import './world/create.js';
 import './world/map.js';
 import './world/parents.js';
+import './world/hangar.js';
+import './world/space.js';
 import './games/maze.js';
 import './games/slide.js';
+import './games/signal.js';
+import './games/lineup.js';
+import './games/copycat.js';
 
 const root = document.documentElement;
 function layout() {
@@ -53,7 +59,7 @@ navigator.storage?.persist?.().catch(() => {});
 (async () => {
   const back = device.resume, player = back && getPlayer(back.id);
   await Promise.race([document.fonts.load('600 20px Fredoka'), new Promise((r) => setTimeout(r, 2500))]).catch(() => {});
-  if (player && ['maze', 'slide'].includes(back.game) && player.puzzles[`${back.game}:${back.level}`]) {
+  if (player && gameOf(back.game)?.ready && player.puzzles[`${back.game}:${back.level}`]) {
     ctx.set(player);
     await go(back.game, { level: back.level }); // the puzzle he was in when the app closed
   } else await go('who');
