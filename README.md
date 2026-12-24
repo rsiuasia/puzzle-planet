@@ -10,7 +10,7 @@ To install it, open the page in Safari, tap Share, then **Add to Home Screen**.
 ## Update the game
 
 1. Change the files.
-2. If you added, renamed or removed a file, run `node tools/list-files.mjs`. It updates `files.js`, the list of files kept for offline play.
+2. If you added, renamed or removed a file, run `node tools/list-files.mjs`. It updates `files.js`, the list of files kept for offline play, and the list of code files in `index.html`.
 3. Raise `VERSION` at the top of `sw.js`. Without this, devices keep the old game.
 4. Run `node tools/validate.mjs`. It must say "All good."
 5. Push to `main`. GitHub Pages puts it live in a minute or two.
