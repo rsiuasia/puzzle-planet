@@ -8,6 +8,7 @@ import { makeSlide, slideSpec, slide, startState, solveSlide, isWin, neverStuck,
 import { makeSignal, fits, equal, possible } from '../js/games/signal.gen.js';
 import { makeLineup, singles, NUM } from '../js/games/lineup.gen.js';
 import { makeCopycat, gridOf, manyOf, kindsOf, picturesOf } from '../js/games/copycat.gen.js';
+import { makeMemory, memorySpec, cardOf, value } from '../js/games/memory.gen.js';
 import { setLang, missing, t as tr } from '../js/i18n.js';
 import { ZH } from '../js/i18n.zh.js';
 import { PARTS, TRIPS } from '../js/world/rocket.data.js';
@@ -162,6 +163,25 @@ function checkCopycat(level, seed) {
   }
 }
 
+// Memory Planet: the right number of cards, every card fits its own group and no other, and every picture is there.
+function checkMemory(level, seed) {
+  const q = makeMemory(level, seed), { groups, size } = memorySpec(level), tag = `memory level ${level} seed ${seed}`;
+  if (q.groups.length !== groups || q.order.length !== groups * size || new Set(q.order).size !== groups * size || groups * size > 20) fail(`${tag}: wrong number of cards`);
+  const worth = [], looks = [];
+  for (const g of q.groups) {
+    if (g.cards.length !== size) fail(`${tag}: a group of ${g.cards.length}`);
+    const nums = g.cards.filter((c) => c.num).map((c) => value(c.num));
+    if (nums.length) { if (nums.length !== size || new Set(nums).size !== 1 || nums[0] < 1 || !Number.isInteger(nums[0])) fail(`${tag}: ${g.cards.map((c) => c.num)} do not match`); worth.push(nums[0]); }
+    looks.push(g.cards[0].n || (g.cards[0].ship && JSON.stringify(g.cards[0].ship)) || g.cards[0].num);
+    if (new Set(g.cards.map((c) => c.num || '')).size === 1 && nums.length) fail(`${tag}: the same sum twice`);
+    for (const c of g.cards) if (c.n && !existsSync(`art/${c.n}.webp`)) fail(`${tag}: no picture ${c.n}`);
+    for (const c of g.cards) if (c.word && c.word !== NAME[g.cards[0].n]) fail(`${tag}: wrong word ${c.word}`);
+  }
+  if (new Set(worth).size !== worth.length) fail(`${tag}: two groups make the same number`);
+  if (new Set(looks).size !== looks.length) fail(`${tag}: two groups look the same`);
+  if (!cardOf(q, groups * size - 1)) fail(`${tag}: no last card`);
+}
+
 // Every word in the game has a Chinese one, with the same { } places. The makers run in Chinese too.
 function checkWords() {
   const keys = new Set(), walk = (dir) => readdirSync(dir).forEach((f) => {
@@ -209,6 +229,7 @@ const games = {
   'Signal Station': checkSignal,
   'Alien Lineup': checkLineup,
   'Copycat Comet': checkCopycat,
+  'Memory Planet': checkMemory,
 };
 const only = process.argv.slice(2).map((w) => w.toLowerCase());
 for (const [name, check] of Object.entries(games)) {
