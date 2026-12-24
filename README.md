@@ -17,6 +17,12 @@ To install it, open the page in Safari, tap Share, then **Add to Home Screen**.
 
 A device downloads the new version in the background and starts using it at "Who's flying today?", never during a puzzle.
 
+## Add a country
+
+Add it to `countries` in `content/countries.json`: name, continent, cost (about 10 coins for every 1,000 km from home), 4 places with a story each, and one question (`ask`).
+`since: 1889` asks how many years ago that was. `from` and `to` ask how far apart two numbers are.
+Put the pictures in `art/`, the Chinese texts in `js/i18n.zh.js`, then follow the steps above.
+
 ## Where things are
 
 | Folder | What is in it |

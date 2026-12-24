@@ -14,6 +14,7 @@ import './world/parents.js';
 import './world/hangar.js';
 import './world/space.js';
 import './world/bank.js';
+import './world/passport.js';
 import './games/maze.js';
 import './games/slide.js';
 import './games/signal.js';
@@ -55,7 +56,7 @@ let warned = false;
 warnings.full = () => {
   if (warned) return;
   warned = true;
-  const d = dialog([h('h2', t('Saving does not work')), h('p', t('This device cannot save right now. Ask a grown-up to free some space or turn off Private Browsing.')), h('div.row', h('button.plain.dark', { onclick: () => d.close() }, t('OK')))], { cls: 'ask' });
+  const d = dialog([h('h2', t('Saving does not work')), h('p', t('This device cannot save right now. Ask a grown-up to free some space or turn off Private Browsing.')), h('div.row', h('button.plain.dark', { onclick: () => d.close() }, t('OK')))], { cls: 'confirm' });
 };
 
 loadAll();

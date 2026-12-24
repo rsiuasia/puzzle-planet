@@ -19,7 +19,7 @@ register('map', () => {
   const dock = (label, pic, to) => h('button.dockb', { onclick: () => { play('tap'); to ? go(to) : soon(label); } }, pic, label);
   const el = scene('space', 'map', topbar(ctx, { title, back: () => ctx.exit() }),
     h('div.sky', h('div.skybox', GAMES.map(planet), h('button.myrocket', { 'aria-label': t('My rocket'), onclick: () => { play('tap'); go('hangar'); } }, rocket(p)))),
-    h('nav.card.dock', dock(t('Friends'), h('span.duo', img('head_Zoe_happy'), img('head_Isaac_happy'))), dock(t('My rocket'), rocket(p), 'hangar'), dock(t('Passport'), passport(), 'space'), h('button.dockb', { onclick: () => { play('tap'); bankOpen(p) ? go('bank') : bankShut(); } }, bank(), t('Space Bank'))));
+    h('nav.card.dock', dock(t('Friends'), h('span.duo', img('head_Zoe_happy'), img('head_Isaac_happy'))), dock(t('My rocket'), rocket(p), 'hangar'), dock(t('Passport'), passport(), 'passport'), h('button.dockb', { onclick: () => { play('tap'); bankOpen(p) ? go('bank') : bankShut(); } }, bank(), t('Space Bank'))));
   return {
     el, say: title,
     assets: [bgArt('space'), 'coin', ...GAMES.map((g) => 'pl_' + g.id), 'head_Zoe_happy', 'head_Isaac_happy', `rp_engine_${p.rocket.engine}_fire`, `rp_wings_${p.rocket.wings}`, `rp_body_${p.rocket.body}`, `rp_cock_${p.rocket.cock}`],

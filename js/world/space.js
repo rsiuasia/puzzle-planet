@@ -1,5 +1,5 @@
 // Explorer Passport, the Space side: five free trips, the launch, the landing with 3 facts, and the stamp.
-import { h, scene, topbar, img, svg, icon, rocket, button, speaker, dialog, soon, calm } from '../ui.js';
+import { h, scene, topbar, img, svg, icon, rocket, button, speaker, dialog, calm } from '../ui.js';
 import { register, go, bgArt } from '../router.js';
 import { ctx } from '../ctx.js';
 import { play } from '../sound.js';
@@ -9,7 +9,7 @@ import { track } from './hangar.js';
 import { today } from './bank.data.js';
 import { t as tr, join } from '../i18n.js';
 
-const stamp = (t, date) => h('div.stamp', { 'aria-label': tr('Stamp: {place}, {date}', { place: tr(t.label), date }) },
+export const stamp = (t, date) => h('div.stamp', { 'aria-label': tr('Stamp: {place}, {date}', { place: tr(t.label), date }) },
   svg('<circle cx="60" cy="60" r="55" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="5 4"/>', 120, '0 0 120 120'),
   h('b', tr(t.label)), h('small', date.replaceAll('-', '.')));
 
@@ -31,7 +31,7 @@ register('space', () => {
   };
   const text = !aim ? tr('You have all 5 stamps! Fly again any time.') : power >= aim.power ? tr('Your rocket has power {n}. You can fly to {place}!', { n: power, place: tr(aim.name) }) : tr('Your rocket has power {n}. {place} needs {need}.', { n: power, place: The(aim), need: aim.power });
   const el = scene('space', 'space', topbar(ctx, { title: tr('Explorer Passport'), back: () => go('map') }),
-    h('div.tabs', h('button.tab', { onclick: () => { play('tap'); soon(tr('Earth')); } }, tr('Earth')), h('button.tab.on', { 'aria-pressed': 'true' }, tr('Space'))),
+    h('div.tabs', h('button.tab', { onclick: () => { play('tap'); go('passport'); } }, tr('Earth')), h('button.tab.on', { 'aria-pressed': 'true' }, tr('Space'))),
     h('div.worlds', TRIPS.map(world)),
     h('button.card.powerbar', { onclick: () => { play('tap'); aim && power >= aim.power ? go('trip', { to: aim.id }) : go('hangar'); } }, rocket(p, '', false), h('span.pmain', h('span', text), track(power, aim ? aim.power : 1))));
   return { el, say: text, assets: [bgArt('space'), 'coin', ...TRIPS.map((t) => 'sp_' + t.id)], next: [bgArt('hangar'), 'full_Hog_happy'] };

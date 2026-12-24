@@ -37,6 +37,7 @@ export function tidyPlayer(raw) {
     for (const [lv, times] of Object.entries(obj(done))) if (+lv >= 1 && +lv <= 30 && times > 0) levels[game][+lv] = Math.floor(times);
   }
   const rocket = obj(p.rocket), part = (k) => Math.round(num(rocket[k], 1, 5, 1));
+  const days = (o) => Object.fromEntries(Object.entries(obj(o)).filter(([k, d]) => /^\w+$/.test(k) && /^\d{4}-\d\d-\d\d$/.test(d)));
   return {
     ...p,
     name: text(p.name, 14, 'Explorer'),
@@ -49,6 +50,8 @@ export function tidyPlayer(raw) {
     rocket: { engine: part('engine'), boost: part('boost'), body: part('body'), wings: part('wings'), cock: part('cock'), goal: text(rocket.goal, 10, 'engine') },
     seen: obj(p.seen),
     bank: tidyVault(p.bank), // coins in the Space Bank, or null
+    visits: days(p.visits), // country: day of the first visit
+    stamps: days(p.stamps), // place: day he answered its question
     trips: Object.fromEntries(Object.entries(obj(p.trips)).filter(([k, d]) => ['moon', 'mars', 'jupiter', 'saturn', 'neptune'].includes(k) && /^\d{4}-\d\d-\d\d$/.test(d))), // place: day of the first landing
   };
 }

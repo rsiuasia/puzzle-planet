@@ -14,6 +14,7 @@ import { PIECES, PICTURES, shared, area } from '../js/games/tangram.js';
 import { makeShop, kindsOf as shopKinds, wordsOf, nameOf, ITEMS } from '../js/games/shop.gen.js';
 import { SCENES } from '../js/games/jigsaw.list.js';
 import { growth, takenOut, visit, openVault, inVault } from '../js/world/bank.data.js';
+import { CONTINENTS, makeAsk, jumps } from '../js/world/passport.data.js';
 import { setLang, missing, t as tr } from '../js/i18n.js';
 import { ZH } from '../js/i18n.zh.js';
 import { PARTS, TRIPS } from '../js/world/rocket.data.js';
@@ -239,6 +240,27 @@ function checkBank() {
   console.log('ok   Space Bank');
 }
 
+// Explorer Passport: pictures are there, and every question has one right answer among three, for this year and later years.
+function checkPassport() {
+  const d = JSON.parse(readFileSync('content/countries.json', 'utf8')), ids = new Set(), names = CONTINENTS.map((c) => c[0]);
+  const pic = (n) => { if (!existsSync(`art/${n}.webp`)) fail(`passport: no picture ${n}`); };
+  for (const c of d.countries) {
+    if (!names.includes(c.continent) || !(c.cost > 0) || c.sites.length !== 4 || (c.pins && c.pins.length !== 4)) fail(`passport: ${c.id}`);
+    if (c.scene) pic(c.scene + '_w');
+    for (const s of c.sites) {
+      if (ids.has(s.id) || !/^\w+$/.test(s.id) || s.story.length !== 3) fail(`passport: ${s.id}`);
+      ids.add(s.id); pic(s.art); if (s.scene) pic(s.scene + '_w');
+      for (const year of [2026, 2027, 2035, 2060]) for (let seed = 1; seed <= 50; seed++) for (const extra of [0, 1, 2]) {
+        const q = makeAsk(s, year, seed, extra);
+        if (!(q.answer > 0) || q.from + q.answer !== q.to || q.choices.length !== 3 || new Set(q.choices).size !== 3 || q.choices.filter((n) => n === q.answer).length !== 1 || q.choices.some((n) => n < 1)) fail(`passport: question of ${s.id} in ${year}`);
+        if (jumps(q).reduce((a, j) => a + j[2], 0) !== q.answer) fail(`passport: hint of ${s.id}`);
+      }
+    }
+  }
+  d.later.forEach((c) => pic(c.art));
+  console.log(`ok   Explorer Passport: ${d.countries.length} countries, ${ids.size} places`);
+}
+
 // Every word in the game has a Chinese one, with the same { } places. The makers run in Chinese too.
 function checkWords() {
   const keys = new Set(), walk = (dir) => readdirSync(dir).forEach((f) => {
@@ -255,6 +277,9 @@ function checkWords() {
   for (const p of PARTS) [p.name, p.title, ...p.kinds].forEach((x) => tr(x));
   for (const x of TRIPS) [x.name, x.label, ...x.facts].forEach((y) => tr(y));
   for (const n of [...Object.values(NAME), ...Object.values(ITEMS), ...PICTURES.map((p) => p.name), ...SCENES.map((s) => s[1])]) tr(n);
+  const world = JSON.parse(readFileSync('content/countries.json', 'utf8'));
+  CONTINENTS.forEach((c) => tr(c[0])); world.later.forEach((c) => tr(c.name));
+  for (const c of world.countries) { [c.name, c.capital, c.fact.label, c.fact.value, 'Capital city', 'Hello', 'From home'].forEach((x) => tr(x)); for (const s of c.sites) [s.name, s.wow, s.ask.q, ...s.story.flat().filter((x) => !/^\d+$/.test(x))].forEach((x) => tr(x)); }
   for (const word of ['big triangle', 'middle triangle', 'small triangle', 'square', 'slanted piece', 'Checkout', 'Budget Mission', 'Shopkeeper', 'Check the bill']) tr(word);
   for (const m of readFileSync('js/games/shop.js', 'utf8').match(/const NEWS = \{[\s\S]*?\};/)[0].matchAll(/: '([^']+)'/g)) tr(m[1]);
   for (const x of [...Object.values(lineup.tags), ...Object.values(NUM)]) [x.say, x.no, x.ask].filter(Boolean).forEach((y) => tr(y));
@@ -302,6 +327,7 @@ for (const [name, check] of Object.entries(games)) {
   console.log(`${bad === before ? 'ok  ' : 'BAD '} ${name}: 30 levels x ${PER_LEVEL} puzzles, ${((Date.now() - t) / 1000).toFixed(1)} s`);
 }
 if (!only.length || only.includes('bank')) checkBank();
+if (!only.length || only.includes('passport')) checkPassport();
 if (!only.length || only.includes('words')) checkWords();
 checkFiles();
 console.log(bad ? `\n${bad} problems found.` : '\nAll good.');

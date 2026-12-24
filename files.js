@@ -43,6 +43,8 @@ self.FILES = [
  "js/world/hangar.js",
  "js/world/map.js",
  "js/world/parents.js",
+ "js/world/passport.data.js",
+ "js/world/passport.js",
  "js/world/rocket.data.js",
  "js/world/space.js",
  "js/world/who.js",
