@@ -76,6 +76,14 @@ register('levels', ({ game }) => {
 
 const PART_NAME = Object.fromEntries(PARTS.map((x) => [x.id, x.name]));
 
+// A handful of small gold stars rise behind the card, once.
+function stars(el) {
+  if (calm()) return;
+  const box = h('div.stars', Array.from({ length: 14 }, (_, i) => h('img', { src: art('it_star'), alt: '', style: { left: 2 + i * 7 + '%', '--s': 3.4 + ((i * 5) % 7) * 0.4 + 'rem', '--d': ((i * 3) % 8) * 0.09 + 's', '--r': (i % 2 ? 1 : -1) * (60 + i * 9) + 'deg', '--h': 34 + ((i * 11) % 9) * 5 + 'dvh' } })));
+  el.querySelector('.stage').before(box);
+  setTimeout(() => box.remove(), 3200);
+}
+
 function flyCoins(from, to, done) {
   const a = from.getBoundingClientRect(), b = to.getBoundingClientRect(), layer = document.getElementById('app');
   if (calm() || !a.width) return done();
@@ -96,19 +104,19 @@ register('done', ({ game, level, pay }) => {
   const cost = PART_COST[to], left = cost - p.coins;
   const pic = key === 'engine' ? `eng_${Math.min(to, 5)}` : `pt_${key}`;
   const askMore = h('button.askmore', { onclick: (e) => { play('tap'); e.currentTarget.textContent = left === 1 ? t('1 more coin!') : t('{n} more coins!', { n: left }); } }, t('How many more do you need?'));
-  const big = img('coin');
+  const big = img('coin'), full = (n) => Math.min(100, (n / cost) * 100) + '%', bar = h('i', { style: { width: full(p.coins) } });
   const el = scene('moon', 'done', topbar(ctx, { back: () => go('levels', { game }) }),
     h('div.cols', img('full_Hog_happy', 'hog', t('Captain Xiao Li')), h('div.dcol',
       h('h1.big.fit', h('span', t('You did it, ')), h('span.nm', p.name + t('!'))),
       h('div.card.dcard', h('div.plus5', big, `+${pay}`),
-        cost && h('div.goal', img(pic), h('div', h('span', t('{part} level {n}: {have} of {cost}', { part: t(PART_NAME[key]), n: to, have: Math.min(p.coins, cost), cost })), h('div.track', h('i', { style: { width: Math.min(100, (p.coins / cost) * 100) + '%' } })))),
+        cost && h('div.goal', img(pic), h('div', h('span', t('{part} level {n}: {have} of {cost}', { part: t(PART_NAME[key]), n: to, have: Math.min(p.coins, cost), cost })), h('div.track', bar))),
         cost && (left > 0 ? askMore : h('div.askmore.flat', t('You have enough coins for it!')))),
       h('div.dbtns', button(t('Next puzzle'), { kind: 'gold', ic: 'play', cls: 'big', onclick: () => go(game, { level: isDone(p, game, 30) && doneCount(p, game) === 30 ? level : nextLevel(p, game) }) }),
         button(t('My rocket'), { cls: 'big.navy', onclick: () => go('hangar') })))));
   const pill = el.querySelector('.pill'), num = pill.querySelector('b');
   num.textContent = p.coins - pay;
   return {
-    el, say: join(title, t('{n} coins.', { n: pay })), assets: [bgArt('moon'), 'full_Hog_happy', 'coin', pic], next: [bgArt(gameOf(game).bg)],
-    shown: () => { play('win'); setTimeout(() => flyCoins(big, pill.querySelector('img'), () => { num.textContent = p.coins; pill.classList.add('pop'); }), calm() ? 0 : 450); },
+    el, say: join(title, t('{n} coins.', { n: pay })), assets: [bgArt('moon'), 'full_Hog_happy', 'coin', 'it_star', pic], next: [bgArt(gameOf(game).bg)],
+    shown: () => { play('win'); stars(el); if (!calm() && cost) bar.animate([{ width: full(p.coins - pay) }, { width: full(p.coins) }], { duration: 700, delay: 1300, easing: 'ease-out', fill: 'backwards' }); setTimeout(() => flyCoins(big, pill.querySelector('img'), () => { num.textContent = p.coins; pill.classList.add('pop'); }), calm() ? 0 : 450); },
   };
 });

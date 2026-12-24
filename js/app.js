@@ -46,6 +46,7 @@ window.addEventListener('resize', onsize);
 const mayScroll = (t) => t.closest?.('.scroll, input');
 document.addEventListener('touchmove', (e) => { if (e.touches.length > 1 || !mayScroll(e.target)) e.preventDefault(); }, { passive: false });
 for (const t of ['gesturestart', 'dblclick', 'dragstart']) document.addEventListener(t, (e) => e.preventDefault());
+document.addEventListener('touchstart', () => {}, { passive: true }); // Safari shows a pressed button only when the page listens to touches
 document.addEventListener('contextmenu', (e) => { if (e.target.tagName !== 'INPUT') e.preventDefault(); });
 
 // iPhone and iPad allow sound only after a tap.
