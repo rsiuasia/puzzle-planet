@@ -23,6 +23,7 @@ A device downloads the new version in the background and starts using it at "Who
 | --- | --- |
 | `js/games/` | One maker (`*.gen.js`) and one screen for each game |
 | `js/world/` | Players, star map, levels, Grown-ups |
+| `js/i18n.js`, `js/i18n.zh.js` | The language: English words are the keys, traditional Chinese is in the second file |
 | `js/store.js` | Saving, backup and restore |
 | `content/` | Country facts |
 | `art/`, `icons/`, `fonts/` | Pictures, app icons and the Fredoka font (license in the folder) |

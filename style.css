@@ -12,7 +12,7 @@ html.wide { font-size: calc(min(100vw / 1180, 100dvh / 820) * 10); }
 html.tall { font-size: calc(min(100vw / 390, (100dvh - var(--sat) - var(--sab)) / 690) * 10); }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #16265C; touch-action: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-body { position: fixed; inset: 0; font-family: Fredoka, 'Arial Rounded MT Bold', sans-serif; font-size: 2rem; color: var(--navy); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+body { position: fixed; inset: 0; font-family: Fredoka, 'Arial Rounded MT Bold', 'PingFang TC', 'Microsoft JhengHei', sans-serif; font-size: 2rem; color: var(--navy); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 #app { height: 100dvh; }
 img { display: block; -webkit-user-drag: none; pointer-events: none; }
 button { font: inherit; color: inherit; border: 0; padding: 0; margin: 0; background: none; position: relative; cursor: pointer; touch-action: none; }
@@ -95,6 +95,10 @@ h1, h2, p { margin: 0; }
 .whotop { display: flex; justify-content: space-between; align-items: center; color: #FFF; }
 .brand { display: flex; align-items: center; gap: 1.2rem; font-size: 3rem; font-weight: 700; text-shadow: var(--ts); }
 .grown { height: 5.2rem; padding: 0 2.2rem; border-radius: 2.6rem; background: #33509F; font-size: 1.8rem; font-weight: 500; text-shadow: var(--ts); }
+/* English or Chinese */
+.langs { display: flex; padding: .4rem; gap: .2rem; border-radius: 3rem; background: #33509F; margin-left: auto; margin-right: 1.4rem; } .lang { height: 4.4rem; padding: 0 2rem; border-radius: 2.4rem; font-size: 1.8rem; font-weight: 600; color: #DDE6FF; } .lang[aria-pressed=true] { background: var(--gold); color: var(--navy); }
+.tall .whotop { position: relative; z-index: 2; } .tall .langs { position: absolute; right: 0; top: calc(100% + 2.4rem); margin: 0; flex-direction: column; border-radius: 2.4rem; } .tall .lang { height: 4.4rem; min-width: 8.4rem; padding: 0 1rem; border-radius: 2rem; font-size: 1.7rem; } .tall .who:is(.n3, .n4) .langs { top: calc(100% + .4rem); }
+:lang(zh-Hant) { line-break: strict; } :lang(zh-Hant) :is(p, .bartext, .ask span) { text-wrap: pretty; }
 .whotitle { color: #FFF; font-size: 5.8rem; line-height: 1.05; font-weight: 700; text-shadow: var(--ts); }
 .pinfo { min-width: 0; } .pname { display: block; font-weight: 600; } .pcoins { display: flex; align-items: center; font-weight: 600; }
 .newp { color: #FFF; font-weight: 600; text-shadow: var(--ts); border: .5rem dashed #8FA6EA; display: flex; align-items: center; justify-content: center; }
@@ -110,7 +114,7 @@ h1, h2, p { margin: 0; }
 .wide .tabcard { position: absolute; z-index: 2; bottom: 6rem; left: 50%; translate: -50% 0; width: 46rem; }
 .tabcard { display: flex; align-items: center; gap: 1.4rem; padding: 1.4rem 2rem; font-size: 2.2rem; line-height: 1.25; font-weight: 600; } .tabcard img { width: 5.6rem; }
 .tall .brand { font-size: 2.2rem; } .tall .logo { display: none; } .tall .grown { height: 4.4rem; padding: 0 1.6rem; font-size: 1.6rem; }
-.tall .whotitle { font-size: 4.2rem; margin: 2.6rem 9rem 1.2rem 0; }
+.tall .whotitle { font-size: 4.2rem; margin: 2.6rem 9rem 1.2rem 0; min-height: 8.8rem; display: grid; align-content: center; } .tall:lang(zh-Hant) .whotitle { font-size: 3.7rem; white-space: nowrap; }
 .tall .pcards { display: flex; flex-direction: column; gap: 1.4rem; position: relative; z-index: 1; }
 .tall .pcard { height: 11.2rem; padding: 0 2rem; border-radius: 3rem; display: flex; align-items: center; gap: 1.8rem; text-align: left; }
 .tall .pcard .face { width: 8.4rem; } .tall .pinfo { flex: 1; } .tall .pname { font-size: 2.6rem; line-height: 1.2; } .tall .pcoins { font-size: 2rem; gap: .6rem; margin-top: .4rem; } .tall .pcoins img { width: 2.7rem; height: 2.7rem; }
@@ -128,7 +132,7 @@ h1, h2, p { margin: 0; }
 .form { display: flex; flex-direction: column; }
 .form label span, .form legend { display: block; font-weight: 600; padding: 0; }
 fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
-input[type=text] { width: 100%; padding: 0 2rem; border: .4rem solid #C9D3F2; border-radius: 2.2rem; background: #F5F7FF; font: 600 2.8rem Fredoka, sans-serif; color: var(--navy); user-select: text; -webkit-user-select: text; touch-action: auto; }
+input[type=text] { width: 100%; padding: 0 2rem; border: .4rem solid #C9D3F2; border-radius: 2.2rem; background: #F5F7FF; font: 600 2.8rem Fredoka, 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--navy); user-select: text; -webkit-user-select: text; touch-action: auto; }
 input::placeholder { color: #7883B4; opacity: 1; }
 .swatches { display: flex; }
 .sw { display: flex; align-items: center; justify-content: center; } .sw::after { inset: 0; }
@@ -312,7 +316,9 @@ input::placeholder { color: #7883B4; opacity: 1; }
 .cbox { flex: 1; min-height: 0; container-type: size; display: grid; place-items: center; }
 .ccards { display: grid; width: 100%; height: 100%; } .wide .ccards { grid-template-columns: repeat(var(--w), minmax(0, 1fr)); grid-template-rows: repeat(var(--wr), minmax(0, 1fr)); gap: 1.8rem; } .tall .ccards { grid-template-columns: repeat(var(--t), minmax(0, 1fr)); grid-template-rows: repeat(var(--tr), minmax(0, 1fr)); gap: 1.2rem; max-height: calc(var(--tr) * 14.8rem - 1.2rem); }
 .ccard { background: var(--cardbg); box-shadow: var(--cardsh); border-radius: 3rem; border: .6rem solid transparent; background-clip: padding-box; container-type: size; display: grid; place-items: center; min-width: 0; min-height: 0; transition: opacity .25s; } .tall .ccard { border-radius: 2.2rem; border-width: .4rem; }
-.cpic { position: relative; display: block; width: min(94cqw, 94cqh); aspect-ratio: 1; } .cpic > img { width: 100%; height: 100%; object-fit: contain; } .cpic .sticker { position: absolute; height: auto; translate: -50% -50%; filter: drop-shadow(0 .1rem .1rem rgba(27,37,89,.45)); }
+.cpic { position: relative; display: block; width: min(94cqw, 94cqh); aspect-ratio: 1; } .cthing { position: absolute; left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); height: calc(var(--s) * 100%); aspect-ratio: 1; translate: -50% -50%; } .cthing img, .cship img { width: 100%; height: 100%; object-fit: contain; } .cship { position: absolute; left: 50%; top: 50%; height: 108%; aspect-ratio: 420 / 588; translate: -50% -50%; } .cship img { position: absolute; inset: 0; }
+.k-spin .cpic { width: min(84cqw, 84cqh); } .k-pic .cpic { width: min(88cqw, 88cqh); } .k-scene .cpic { width: min(98cqw, 98cqh); }
+@container (min-aspect-ratio: 1.3) { .k-scene .cpic { width: min(98cqw, 135cqh); aspect-ratio: 1.4; } .k-scene .cthing { left: calc(var(--wx) * 100%); top: calc(var(--wy) * 100%); height: calc(var(--ws) * 100%); } }
 .ccard.gone { opacity: .26; } .ccard.out { background: #C9D8DC; border-color: #FF9A3C; background-clip: border-box; rotate: -4deg; } .ccard.ok { background: #D9F7EF; border-color: var(--teal); background-clip: border-box; animation: pop .4s; }
 .ccard .mark { position: absolute; right: .2rem; top: .2rem; width: 4.4rem !important; height: 4.4rem !important; } .tall .ccard .mark { width: 3.4rem !important; height: 3.4rem !important; }
 .crow { flex: none; }
@@ -432,6 +438,7 @@ input[type=checkbox] { width: 3rem; height: 3rem; margin: 0; accent-color: var(-
   .tall .q-lineup { gap: .6rem; } .tall .lcard { height: 10.6rem; } .tall .lcard img { width: 9.4rem; } .tall .lcards { gap: 1.1rem; } .tall .reason { min-height: 5.6rem; } .tall .reasons { gap: .9rem; }
   .tall .wpic { width: 7.4rem; height: 6.8rem; } .tall .wpic img { width: 6.8rem; } .tall .wpic .saturn { width: 8.6rem; } .tall .space .stage { gap: 1rem; }
   .tall .upgrades { gap: .8rem; } .tall .upc { padding: .5rem 1.4rem; } .tall .upic, .tall .upic img { width: 4.6rem; height: 4.6rem; } .tall .engine .stage { gap: 1rem; } .tall .buy { padding: 1rem 1.4rem; gap: .7rem; }
+  .tall:lang(zh-Hant) .create .form :is(label span, legend) { line-height: 1.15; margin-bottom: .2rem; } .tall:lang(zh-Hant) .create .form { padding-top: 1rem; padding-bottom: 1rem; }
   .tall .quiz { gap: 1rem; } .tall .friends img { width: 5.6rem; } .tall .q-signal .signals { gap: 1.2rem; padding: 1.4rem 1rem; }
   .tall .slide .play { gap: 1rem; } .tall .slide .side { gap: 1rem; } .tall .slide .mfoot { min-height: 6.6rem; } .tall .slide .saycard { min-height: 6.4rem; } .tall .slide .side { grid-template-columns: 1fr 1.25fr 1fr; } .tall .slide .side .btn { min-height: 5.6rem; font-size: 1.8rem; padding: 0 .4rem; gap: .6rem; } .tall .slide .again { grid-column: auto; order: 0; } .tall .slide .undo { order: 0; } .tall .slide .hintb { order: 1; } .tall .slide .mfoot { order: 3; } .tall .count { padding-top: .9rem; }
 }

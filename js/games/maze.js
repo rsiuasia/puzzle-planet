@@ -9,6 +9,7 @@ import { autoSay } from '../voice.js';
 import { play } from '../sound.js';
 import { makeMaze, canMove, openings, nextRoute, neighbor, DIRS } from './maze.gen.js';
 import { MazeBoard } from './maze.draw.js';
+import { t, join } from '../i18n.js';
 
 const GOAL_ART = (p) => (p.items.some((i) => i.t === 'gem') ? 'it_flag' : 'gem');
 const ITEM_ART = { gem: 'gem', key: 'it_battery' };
@@ -33,21 +34,20 @@ register('maze', ({ level }) => {
   const has = (t) => p.items.some((i) => i.t === t);
   const left = (t) => p.items.filter((it, i) => it.t === t && !s.got.includes(i)).length;
   const hasKey = () => !p.gate || !left('key');
-  const task = [has('gem') && 'Collect 3 crystals.', has('key') && 'Get the battery. It opens the gate.', p.doors.length && 'Green doors open one way only.'].filter(Boolean);
-  const goalText = has('gem') ? `Then drive ${player.rover} to the flag.` : `Drive ${player.rover} to the crystal.`;
-  const long = task.length ? [...task, goalText].join(' ') : `${goalText} Drag your finger along the path.`;
-  const find = [has('gem') && '3 crystals', has('key') && 'the battery'].filter(Boolean).join(' and ');
-  const short = find ? `Get ${find}. Then drive to the ${has('gem') ? 'flag' : 'crystal'}.` : `Drive ${player.rover} to the crystal`; // phones
+  const task = [has('gem') && t('Collect 3 crystals.'), has('key') && t('Get the battery. It opens the gate.'), p.doors.length && t('Green doors open one way only.')].filter(Boolean);
+  const goalText = has('gem') ? t('Then drive {rover} to the flag.', { rover: player.rover }) : t('Drive {rover} to the crystal.', { rover: player.rover });
+  const long = task.length ? join(...task, goalText) : join(goalText, t('Drag your finger along the path.'));
+  const short = has('gem') ? (has('key') ? t('Get 3 crystals and the battery. Then drive to the flag.') : t('Get 3 crystals. Then drive to the flag.')) : has('key') ? t('Get the battery. Then drive to the crystal.') : t('Drive {rover} to the crystal', { rover: player.rover }); // phones
 
   // ---- Screen ----
-  const cv = h('canvas', { 'aria-label': `${p.n} by ${p.n} maze`, role: 'img' });
+  const cv = h('canvas', { 'aria-label': t('{n} by {n} maze', { n: p.n }), role: 'img' });
   const rover = img('rover', 'rv'), goal = img(GOAL_ART(p), 'pic');
   const items = p.items.map((it) => img(ITEM_ART[it.t], 'pic'));
   const board = h('div.mboard', cv, goal, items, rover);
   const card = h('div.card.mcard'), lead = h('div.lead'), foot = h('div.mfoot');
-  const friend = () => button('Ask a friend', { pic: 'head_Zoe_happy', cls: 'askf', onclick: () => soon('Asking a friend', 'Zoe') });
-  const el = scene('maze', 'maze', topbar(ctx, { title: 'Maze Moon', sub: `Level ${level}`, back: () => { ctx.remember(null); go('levels', { game: 'maze' }); } }),
-    lead, h('div.play', h('div.boardbox', board), h('div.side', card, button('Undo', { ic: 'undo', cls: 'undo', onclick: undo }), button('Hint', { kind: 'gold', ic: 'hint', cls: 'hintb', onclick: hint }), foot)));
+  const friend = () => button(t('Ask a friend'), { pic: 'head_Zoe_happy', cls: 'askf', onclick: () => soon(t('Asking a friend'), 'Zoe') });
+  const el = scene('maze', 'maze', topbar(ctx, { title: t('Maze Moon'), sub: t('Level {n}', { n: level }), back: () => { ctx.remember(null); go('levels', { game: 'maze' }); } }),
+    lead, h('div.play', h('div.boardbox', board), h('div.side', card, button(t('Undo'), { ic: 'undo', cls: 'undo', onclick: undo }), button(t('Hint'), { kind: 'gold', ic: 'hint', cls: 'hintb', onclick: hint }), foot)));
 
   // mode: null (the task), 'hint', 'note' (a short message), 'win'
   function panel(mode, text) {
@@ -64,7 +64,7 @@ register('maze', ({ level }) => {
       foot.replaceChildren(h('div.card.saycard', img(pic, mode), h('span', text)));
       return autoSay(text);
     }
-    card.replaceChildren(h('strong', `Level ${level}`), h('span', long), speaker(long));
+    card.replaceChildren(h('strong', t('Level {n}', { n: level })), h('span', long), speaker(long));
     foot.replaceChildren(h('div.footrow', speaker(long), friend()));
     return null;
   }
@@ -124,8 +124,8 @@ register('maze', ({ level }) => {
     p.items.forEach((it, i) => {
       if (it.c !== to || s.got.includes(i)) return;
       s.got.push(i); items[i].classList.add('gone'); play('pick');
-      if (it.t === 'key') panel('note', 'The gate is open!');
-      else panel('note', left('gem') ? `${left('gem')} more to find.` : `You have all 3! Now go to the flag.`);
+      if (it.t === 'key') panel('note', t('The gate is open!'));
+      else panel('note', left('gem') ? t('{n} more to find.', { n: left('gem') }) : t('You have all 3! Now go to the flag.'));
     });
     if (s.hint) {
       const at = s.hint.indexOf(to);
@@ -133,7 +133,7 @@ register('maze', ({ level }) => {
       if (!s.hint && el.classList.contains('talk') && card.querySelector('.hint')) panel(null);
     }
     if (to === p.goal) {
-      if (left('gem')) panel('note', `Find all the crystals first. ${left('gem')} more.`);
+      if (left('gem')) panel('note', t('Find all the crystals first. {n} more.', { n: left('gem') }));
       else win();
     }
     return true;
@@ -142,7 +142,7 @@ register('maze', ({ level }) => {
     over = true; dragging = null; s.hint = null;
     const pay = finishLevel(player, 'maze', level);
     play('win');
-    panel('win', has('gem') ? `Yes! ${player.rover} got there with all 3.` : `Yes! ${player.rover} found the crystal.`);
+    panel('win', has('gem') ? t('Yes! {rover} got there with all 3.', { rover: player.rover }) : t('Yes! {rover} found the crystal.', { rover: player.rover }));
     board.classList.add('won');
     const next = () => { clearTimeout(timer); el.removeEventListener('pointerdown', next); go('done', { game: 'maze', level, pay }); };
     timer = setTimeout(next, 1500);
@@ -221,11 +221,11 @@ register('maze', ({ level }) => {
     if (!road.length) return;
     s.hint = road.slice(0, 8); // the next 7 steps
     const back = s.trail.length > 1 && s.hint[1] === s.trail[s.trail.length - 2];
-    panel('hint', back ? 'This way is closed. Go back. Follow my green dots.' : 'Follow my green dots.');
+    panel('hint', back ? t('This way is closed. Go back. Follow my green dots.') : t('Follow my green dots.'));
     save(); wake();
   }
 
-  panel(s.hint ? 'hint' : null, 'Follow my green dots.');
+  panel(s.hint ? 'hint' : null, t('Follow my green dots.'));
   return {
     el, say: long, resize, shown: resize,
     assets: [bgArt('maze'), 'rover', 'head_Zoe_happy', 'coin', GOAL_ART(p), ...new Set(p.items.map((i) => ITEM_ART[i.t]))], next: [bgArt('moon'), 'full_Hog_happy', 'eng_2'],

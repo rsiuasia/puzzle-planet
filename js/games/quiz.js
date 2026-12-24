@@ -9,6 +9,7 @@ import { finishLevel } from '../store.js';
 import { newSeed } from '../rng.js';
 import { autoSay, hush } from '../voice.js';
 import { play } from '../sound.js';
+import { t } from '../i18n.js';
 
 const TURNS = 3;
 const int = (v, max) => Number.isInteger(v) && v >= 0 && v <= max;
@@ -49,7 +50,7 @@ export function quiz(game, { bg, title, load, make, assets, build }) {
       demo: (text) => {
         over = true;
         put(h('div.bar.try.show', { role: 'status' }, img('full_Hog_happy', 'hog'), h('span.bartext', text),
-          button('Try a new one', { kind: 'gold', onclick: () => { s.redo++; s.st = {}; ctx.save(); open(); } })), text);
+          button(t('Try a new one'), { kind: 'gold', onclick: () => { s.redo++; s.st = {}; ctx.save(); open(); } })), text);
       },
       right: (text) => {
         over = true;
@@ -68,7 +69,7 @@ export function quiz(game, { bg, title, load, make, assets, build }) {
     function drawDots(done) {
       const now = done ? s.turn - 1 : s.turn;
       dots.replaceChildren(...Array.from({ length: TURNS }, (_, i) => h('i' + (i < now || (done && i === now) ? '.past' : i === now ? '.now' : ''))));
-      dots.setAttribute('aria-label', `Question ${now + 1} of ${TURNS}`);
+      dots.setAttribute('aria-label', t('Question {n} of {all}', { n: now + 1, all: TURNS }));
     }
     function open() {
       hush(); over = false;
@@ -83,7 +84,7 @@ export function quiz(game, { bg, title, load, make, assets, build }) {
       if (started && !s.st.demo) autoSay(view.ask);
     }
     let started = false;
-    const el = scene(bg, 'quizscreen.' + game, topbar(ctx, { title, sub: dots, back: () => { ctx.remember(null); go('levels', { game }); } }), body);
+    const el = scene(bg, 'quizscreen.' + game, topbar(ctx, { title: t(title), sub: dots, back: () => { ctx.remember(null); go('levels', { game }); } }), body);
     open();
     const pics = new Set();
     for (let t = s.turn; t < TURNS; t++) for (const n of assets(t === s.turn ? q : make(level, s.seed, t, 0))) pics.add(n);

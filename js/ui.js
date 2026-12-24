@@ -2,6 +2,7 @@
 import { say } from './voice.js';
 import { play } from './sound.js';
 import { friendName } from './store.js';
+import { t } from './i18n.js';
 
 // h('div.card', { onclick }, child, 'text')
 export function h(tag, props, ...kids) {
@@ -53,7 +54,7 @@ export function button(label, { kind = 'white', ic, pic, onclick, cls = '', id }
   return h(`button.btn.${kind}${cls ? '.' + cls : ''}`, { onclick: () => { play('tap'); onclick?.(); }, id },
     ic && icon(ic, ic === 'play' ? 30 : 28), pic && img(pic, 'btnpic'), label);
 }
-export const speaker = (text) => h('button.round.speaker', { 'aria-label': 'Say it again', onclick: () => say(typeof text === 'function' ? text() : text) }, icon('speaker', 33));
+export const speaker = (text) => h('button.round.speaker', { 'aria-label': t('Say it again'), onclick: () => say(typeof text === 'function' ? text() : text) }, icon('speaker', 33));
 
 // The player's round face (helmet layer, cropped) and whole body (suit + helmet).
 export const face = (p, cls = '') => h(`span.face${cls ? '.' + cls : ''}`, h('img', { src: art('av_helmet_' + p.helmet), alt: '', draggable: 'false' }));
@@ -74,9 +75,9 @@ export function feedback(good, text) {
 // ---- Exit: hold for one second while a ring fills ----
 export function exitButton(onexit) {
   const ring = svg('<circle cx="40" cy="40" r="36" fill="none" stroke="#FF6B57" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="100" transform="rotate(-90 40 40)"/>', 80, '0 0 80 80', 'ring');
-  const tip = h('span.tip', 'Hold to exit');
+  const tip = h('span.tip', t('Hold to exit'));
   let timer = 0, tipTimer = 0;
-  const el = h('button.round.exit', { 'aria-label': 'Exit, hold for one second' }, icon('close', 35), ring, tip);
+  const el = h('button.round.exit', { 'aria-label': t('Exit, hold for one second') }, icon('close', 35), ring, tip);
   const start = (e) => {
     if (e.type === 'keydown' && (e.repeat || !['Enter', ' '].includes(e.key))) return;
     if (e.pointerId != null) el.setPointerCapture?.(e.pointerId);
@@ -92,15 +93,15 @@ export function exitButton(onexit) {
   };
   el.addEventListener('pointerdown', start);
   el.addEventListener('keydown', start);
-  for (const t of ['pointerup', 'pointercancel', 'keyup', 'blur']) el.addEventListener(t, stop);
+  for (const e of ['pointerup', 'pointercancel', 'keyup', 'blur']) el.addEventListener(e, stop);
   return el;
 }
 
 export function topbar(ctx, { title, sub, back, home = true, coins = true, exit = true, cls = '' }) {
-  const pill = ctx.player && coins ? h('div.pill', { 'aria-label': 'Coins' }, img('coin'), h('b', String(ctx.player.coins))) : null;
+  const pill = ctx.player && coins ? h('div.pill', { 'aria-label': t('Coins') }, img('coin'), h('b', String(ctx.player.coins))) : null;
   return h('header.top' + (cls ? '.' + cls : ''),
-    h('div.tl', h('button.round', { 'aria-label': 'Return', onclick: () => { play('tap'); back(); } }, icon('back', 35)),
-      home && h('button.round', { 'aria-label': 'Home, star map', onclick: () => { play('tap'); ctx.home(); } }, icon('home', 35))),
+    h('div.tl', h('button.round', { 'aria-label': t('Return'), onclick: () => { play('tap'); back(); } }, icon('back', 35)),
+      home && h('button.round', { 'aria-label': t('Home, star map'), onclick: () => { play('tap'); ctx.home(); } }, icon('home', 35))),
     h('div.title', title && h('h1.fit', title), sub && h('div.sub', sub)),
     h('div.tr', pill, exit && exitButton(ctx.exit)));
 }
@@ -124,7 +125,7 @@ export function dialog(content, { cls = '', onclose, tapOut = true } = {}) {
 }
 export const closeDialogs = () => document.getElementById('over').replaceChildren();
 
-export function speech(pic, text, ok = 'OK', onclose) {
+export function speech(pic, text, ok = t('OK'), onclose) {
   const d = dialog([h('div.speech', img(pic, 'who'), h('p', text)), h('div.row', speaker(text), button(ok, { kind: 'gold', onclick: () => d.close() }))], { onclose });
   return d;
 }
@@ -135,7 +136,7 @@ export function ask(title, text, yes, no, { danger = false } = {}) {
       h(`button.plain.${danger ? 'danger' : 'dark'}`, { onclick: () => { answer = true; d.close(); } }, yes))], { cls: 'ask', onclose: () => done(answer) });
   });
 }
-export const soon = (what, friend) => speech(friend ? `head_${friend}_happy` : 'full_Hog_happy', friend ? `Hi, I'm ${friendName(friend)}! ${what} opens soon.` : `${what} opens soon.`);
+export const soon = (what, friend) => speech(friend ? `head_${friend}_happy` : 'full_Hog_happy', friend ? t("Hi, I'm {friend}! {what} opens soon.", { friend: friendName(friend), what }) : t('{what} opens soon.', { what }));
 
 // Shrinks one-line text (class "fit") until it fits its box, so long names are never cut off.
 export function fitText(root) {

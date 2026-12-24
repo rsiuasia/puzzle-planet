@@ -1,5 +1,6 @@
 // The parts of the rocket and the places it can fly to.
 import { PART_COST } from '../store.js';
+import { t as tr } from '../i18n.js';
 
 export { PART_COST };
 export const POWER = [0, 1, 2, 4, 7, 11]; // by level
@@ -25,4 +26,4 @@ export const TRIPS = [
 export const tripOf = (id) => TRIPS.find((t) => t.id === id);
 // The place to aim for: the first one he has not visited yet.
 export const nextTrip = (p) => TRIPS.find((t) => !p.trips[t.id]);
-export const The = (t) => t.name[0].toUpperCase() + t.name.slice(1);
+export const The = (t) => { const name = tr(t.name); return name[0].toUpperCase() + name.slice(1); };

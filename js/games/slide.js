@@ -7,24 +7,25 @@ import { newSeed } from '../rng.js';
 import { autoSay } from '../voice.js';
 import { play } from '../sound.js';
 import { makeSlide, slideSpec, slide, startState, solveSlide, isWin, WAYS, WAY_NAME } from './slide.gen.js';
+import { t, join } from '../i18n.js';
 
 const TASK = {
   plain: 'Stop on the crystal', wrench: 'Get the wrench, then the crystal', turn: 'Green arrows turn the rover',
   crack: 'Cracked ice breaks after you', mix: 'Get the crystal. Watch the ice!',
 };
 const LONG = {
-  plain: (r) => `Swipe to push ${r}. Find what can stop you on the crystal.`,
-  wrench: () => 'Slide over the wrench first. Then stop on the crystal.',
-  turn: (r) => `Green arrows turn ${r}. Stop on the crystal.`,
-  crack: (r) => `Cracked ice breaks after you cross it. The hole can stop ${r}.`,
-  mix: (_, x) => `${x.includes('w') ? 'Get the wrench first. ' : ''}Stop on the crystal. ${x.includes('c') ? 'Watch the cracked ice!' : 'Watch the arrows!'}`,
+  plain: (rover) => t('Swipe to push {rover}. Find what can stop you on the crystal.', { rover }),
+  wrench: () => t('Slide over the wrench first. Then stop on the crystal.'),
+  turn: (rover) => t('Green arrows turn {rover}. Stop on the crystal.', { rover }),
+  crack: (rover) => t('Cracked ice breaks after you cross it. The hole can stop {rover}.', { rover }),
+  mix: (_, x) => join(x.includes('w') && t('Get the wrench first.'), t('Stop on the crystal.'), x.includes('c') ? t('Watch the cracked ice!') : t('Watch the arrows!')),
 };
 const INTRO = {
-  plain: (r) => `This planet is all ice! Swipe to push ${r}. ${r} slides until something stops it. Can you stop on the crystal?`,
-  wrench: (r) => `The crystal is frozen in the ice. ${r} needs the wrench first. Slide over the wrench to pick it up.`,
-  turn: (r) => `Look, green arrows! When ${r} slides onto one, ${r} turns that way and keeps going.`,
-  crack: (r) => `Careful! Cracked ice breaks after you cross it. ${r} will not fall in. The hole stops ${r}, like a rock.`,
-  mix: () => 'Now everything comes together. Look at the whole ice first, then make a plan.',
+  plain: (rover) => t('This planet is all ice! Swipe to push {rover}. {rover} slides until something stops it. Can you stop on the crystal?', { rover }),
+  wrench: (rover) => t('The crystal is frozen in the ice. {rover} needs the wrench first. Slide over the wrench to pick it up.', { rover }),
+  turn: (rover) => t('Look, green arrows! When {rover} slides onto one, {rover} turns that way and keeps going.', { rover }),
+  crack: (rover) => t('Careful! Cracked ice breaks after you cross it. {rover} will not fall in. The hole stops {rover}, like a rock.', { rover }),
+  mix: () => t('Now everything comes together. Look at the whole ice first, then make a plan.'),
 };
 const TURN = { U: 0, R: 90, D: 180, L: 270 };
 
@@ -43,7 +44,7 @@ register('slide', ({ level }) => {
   const { p } = s, { kind, extras } = slideSpec(level), save = () => ctx.save();
   save();
   ctx.remember('slide', level);
-  const task = TASK[kind], long = LONG[kind](name, extras);
+  const task = t(TASK[kind]), long = LONG[kind](name, extras);
 
   // Where everything is after some slides from the start.
   const after = (moves) => moves.reduce((st, w) => { const e = slide(p, st, w); return e.path.length ? e : st; }, startState(p));
@@ -55,14 +56,14 @@ register('slide', ({ level }) => {
   const spot = (cls, c, ...kids) => h('span.on.' + cls, { style: at(c) }, kids);
   const cracks = p.cracks.map((c) => spot('crk', c, svg('<rect x="5" y="5" width="90" height="90" rx="20" fill="#F4FCFF" opacity=".75"/><path d="M50 52L22 14M50 52l34-36M50 52L12 66M50 52l14 40M50 52l38 14M33 29l-18 6M68 33l4-20M58 75l-22 13M71 60l12 24" fill="none" stroke="#3B79BE" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>', 100, '0 0 100 100', 'lines'), h('i.hole')));
   const turns = Object.entries(p.turns).map(([c, w]) => { const e = spot('trn', +c, h('i', icon('U', 40, 5))); e.firstChild.firstChild.style.rotate = TURN[w] + 'deg'; return e; });
-  const wrench = p.wrench != null && spot('wr', p.wrench, h('i'), img('it_wrench', '', 'wrench'));
-  const goal = spot('gm', p.goal, h('i.pad'), img('gem', '', 'crystal'));
+  const wrench = p.wrench != null && spot('wr', p.wrench, h('i'), img('it_wrench', '', t('wrench')));
+  const goal = spot('gm', p.goal, h('i.pad'), img('gem', '', t('crystal')));
   const trail = svg('<polyline fill="none" stroke="#4E97D6" stroke-opacity=".55" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><polyline fill="none" stroke="#EAF8FF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>', 10, `0 0 ${p.n * 100} ${p.n * 100}`, 'trail');
   const dots = svg('', 10, `0 0 ${p.n * 100} ${p.n * 100}`, 'trail');
   const puff = spot('puff', p.start, h('i'), h('i'), h('i'));
   const rover = spot('rv', p.start, img('rover', '', name));
-  const board = h('div.ice', { style: { '--n': p.n }, tabindex: '0', role: 'application', 'aria-label': `Ice, ${p.n} by ${p.n}. Use the arrow keys.` },
-    h('div.sheet', h('div.grid'), cracks, trail, dots, turns, goal, wrench, p.rocks.map((c) => spot('rk', c, img(`rock_ice_${((c * 7 + p.seed) % 3) + 1}`, '', 'rock'))), puff, rover));
+  const board = h('div.ice', { style: { '--n': p.n }, tabindex: '0', role: 'application', 'aria-label': t('Ice, {n} by {n}. Use the arrow keys.', { n: p.n }) },
+    h('div.sheet', h('div.grid'), cracks, trail, dots, turns, goal, wrench, p.rocks.map((c) => spot('rk', c, img(`rock_ice_${((c * 7 + p.seed) % 3) + 1}`, '', t('rock')))), puff, rover));
 
   const mid = (c) => [(c % p.n) * 100 + 50, Math.floor(c / p.n) * 100 + 50];
   const put = (x, y) => { rover.style.setProperty('--cx', x); rover.style.setProperty('--cy', y); };
@@ -79,7 +80,7 @@ register('slide', ({ level }) => {
     line(e ? [was.at, ...e.path] : []);
     const side = s.moves.filter((w) => w === 'L' || w === 'R').at(-1);
     rover.classList.toggle('left', side === 'L');
-    count.replaceChildren(h('span', 'Slides ', h('b', String(s.moves.length))), h('span', 'Shortest ', h('b', String(p.best))));
+    count.replaceChildren(h('span', t('Slides '), h('b', String(s.moves.length))), h('span', t('Shortest '), h('b', String(p.best))));
     undoB.classList.toggle('dim', !s.moves.length); againB.classList.toggle('dim', !s.moves.length);
   }
 
@@ -93,7 +94,7 @@ register('slide', ({ level }) => {
       card.replaceChildren(h('div.say', img(pic, mode), h('span', text), speaker(text)));
       foot.replaceChildren(h('div.card.saycard', img(pic, mode), h('span', text)));
     } else {
-      card.replaceChildren(h('strong', `Level ${level}`), h('span', long), speaker(long));
+      card.replaceChildren(h('strong', t('Level {n}', { n: level })), h('span', long), speaker(long));
       foot.replaceChildren(h('div.footrow', speaker(long), h('div.card.saycard.quiet', h('span', long))));
     }
     if (mode) autoSay(text);
@@ -147,15 +148,15 @@ register('slide', ({ level }) => {
   }
   function land(from, e) {
     if (isWin(p, st)) return win();
-    if (st.at === p.goal) panel('note', `${name} needs the wrench first.`);
-    else if (e.got && !from.got) panel('note', 'You have the wrench! Now go to the crystal.');
-    else if (st.got && e.path.includes(p.goal)) panel('note', `Too fast! ${name} must stop on the crystal.`);
+    if (st.at === p.goal) panel('note', t('{rover} needs the wrench first.', { rover: name }));
+    else if (e.got && !from.got) panel('note', t('You have the wrench! Now go to the crystal.'));
+    else if (st.got && e.path.includes(p.goal)) panel('note', t('Too fast! {rover} must stop on the crystal.', { rover: name }));
     if (next) { const w = next; next = null; push(w); }
     return null;
   }
   function win() {
     over = true; next = null;
-    const used = s.moves.length, text = used <= p.best ? `Wow! ${used} slides. That is the shortest way!` : `Yes! You did it in ${used} slides. The shortest way is ${p.best}.`;
+    const used = s.moves.length, text = used <= p.best ? t('Wow! {n} slides. That is the shortest way!', { n: used }) : t('Yes! You did it in {n} slides. The shortest way is {best}.', { n: used, best: p.best });
     const pay = finishLevel(player, 'slide', level);
     play('win'); board.classList.add('won'); goal.classList.add('taken');
     panel('win', text);
@@ -170,13 +171,13 @@ register('slide', ({ level }) => {
   function hint() {
     if (over || sliding) return;
     const ways = solveSlide(p, st);
-    if (!ways) { clearHint(); panel('hint', 'There is no way from here. Go back one slide.'); undoB.classList.add('look'); return; }
+    if (!ways) { clearHint(); panel('hint', t('There is no way from here. Go back one slide.')); undoB.classList.add('look'); return; }
     hinted = ways[0];
     const road = [st.at, ...slide(p, st, hinted).path].map(mid);
     let out = '';
     for (let i = 1; i < road.length; i++) for (const t of [0.5, 1]) out += `<circle cx="${road[i - 1][0] + (road[i][0] - road[i - 1][0]) * t}" cy="${road[i - 1][1] + (road[i][1] - road[i - 1][1]) * t}" r="12" fill="#17A673" stroke="#fff" stroke-width="5"/>`;
     dots.innerHTML = out;
-    panel('hint', ways.length === 1 ? `Slide ${WAY_NAME[hinted]}. You will stop on the crystal!` : `Slide ${WAY_NAME[hinted]}. ${ways.length - 1} more after that.`);
+    panel('hint', ways.length === 1 ? t('Slide {way}. You will stop on the crystal!', { way: t(WAY_NAME[hinted]) }) : t('Slide {way}. {n} more after that.', { way: t(WAY_NAME[hinted]), n: ways.length - 1 }));
   }
   function back(all) {
     if (over || sliding || !s.moves.length) return;
@@ -208,9 +209,9 @@ register('slide', ({ level }) => {
   board.addEventListener('keydown', (e) => { const w = { ArrowUp: 'U', ArrowDown: 'D', ArrowLeft: 'L', ArrowRight: 'R' }[e.key]; if (w && !e.repeat) { e.preventDefault(); push(w); } });
 
   // ---- Screen ----
-  const undoB = button('Undo', { ic: 'undo', cls: 'undo', onclick: () => back(false) }), againB = button('Start again', { cls: 'again', onclick: () => back(true) });
-  const el = scene('ice', 'slide', topbar(ctx, { title: 'Ice Slide', sub: [`Level ${level}`, h('span.tallonly', `: ${task}`)], back: () => { ctx.remember(null); go('levels', { game: 'slide' }); } }),
-    h('div.play', area, h('div.side', card, count, undoB, button('Hint', { kind: 'gold', ic: 'hint', cls: 'hintb', onclick: hint }), againB, foot)));
+  const undoB = button(t('Undo'), { ic: 'undo', cls: 'undo', onclick: () => back(false) }), againB = button(t('Start again'), { cls: 'again', onclick: () => back(true) });
+  const el = scene('ice', 'slide', topbar(ctx, { title: t('Ice Slide'), sub: [t('Level {n}', { n: level }), h('span.tallonly', t(': ') + task)], back: () => { ctx.remember(null); go('levels', { game: 'slide' }); } }),
+    h('div.play', area, h('div.side', card, count, undoB, button(t('Hint'), { kind: 'gold', ic: 'hint', cls: 'hintb', onclick: hint }), againB, foot)));
   panel(null); draw();
 
   return {
@@ -218,7 +219,7 @@ register('slide', ({ level }) => {
     assets: [bgArt('ice'), 'rover', 'gem', 'rock_ice_1', 'rock_ice_2', 'rock_ice_3', 'coin', wrench && 'it_wrench'].filter(Boolean), next: [bgArt('moon'), 'full_Hog_happy', 'head_Pluto_happy', 'eng_2'],
     shown: () => {
       if (isWin(p, st)) return win(); // the app closed during the last slide
-      if (!player.seen['slide:' + kind]) { player.seen['slide:' + kind] = 1; save(); const text = INTRO[kind](name); speech('head_Pluto_happy', text, "Let's go!"); autoSay(text); }
+      if (!player.seen['slide:' + kind]) { player.seen['slide:' + kind] = 1; save(); const text = INTRO[kind](name); speech('head_Pluto_happy', text, t("Let's go!")); autoSay(text); }
       else board.focus({ preventScroll: true });
       return null;
     },

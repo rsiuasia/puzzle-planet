@@ -4,6 +4,7 @@
 // reasons [{ say, icon }] with right = place of the true one, nice { place: words } for a clever other choice.
 // A tag can be "maybe" for a picture. Such a picture never decides a puzzle.
 import { rng } from '../rng.js';
+import { t as tr } from '../i18n.js';
 
 const num = (say, no, ask, icon, test, strong = 1) => ({ say, no, ask, icon, test, strong });
 export const NUM = {
@@ -99,9 +100,9 @@ const BARE = { // short forms for two rules in one sentence
   sky: 'in space', round: 'round', yellow: 'yellow', blue: 'blue', red: 'red', planet: 'planets',
 };
 export function reason(tags, ids) {
-  if (ids.length === 1) return { say: tags[ids[0]].say, icons: [tags[ids[0]].icon] };
+  if (ids.length === 1) return { say: tr(tags[ids[0]].say), icons: [tags[ids[0]].icon] };
   const icons = ids.map((i) => tags[i].icon);
-  if (ids.includes('ten')) return { say: `All the others are ${BARE[ids.find((i) => i !== 'ten')]}, and their digits make 10`, icons };
-  const [a, b] = ids.map((i) => BARE[i]).sort((x, y) => x.length - y.length);
-  return { say: `All the others are ${a} and ${b}`, icons };
+  if (ids.includes('ten')) return { say: tr('All the others are {a}, and their digits make 10', { a: tr(BARE[ids.find((i) => i !== 'ten')]) }), icons };
+  const [a, b] = ids.map((i) => tr(BARE[i])).sort((x, y) => x.length - y.length);
+  return { say: tr('All the others are {a} and {b}', { a, b }), icons };
 }

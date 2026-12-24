@@ -1,5 +1,5 @@
 // Saves players on this device only (localStorage). Nothing is ever sent anywhere.
-//   pp.device        settings and the list of player ids
+//   pp.device        settings, the language and the list of player ids
 //   pp.player.<id>   one player            pp.player.<id>.bak   the last good save before it
 export const FORMAT = 1;
 export const MAX_PLAYERS = 4;
@@ -10,7 +10,7 @@ export const PART_COST = [0, 0, 40, 100, 200, 400]; // cost to reach level 2, 3,
 // When the save format changes, raise FORMAT and add a step here: MIGRATE[1] turns format 1 into 2.
 const MIGRATE = {};
 
-const blankDevice = () => ({ v: FORMAT, ids: [], voice: false, sound: false, rate: 0.9, names: {}, unlockAll: false, resume: null });
+const blankDevice = () => ({ v: FORMAT, ids: [], voice: false, sound: false, rate: 0.9, names: {}, unlockAll: false, lang: 'en', zhVoice: '', resume: null });
 export let device = blankDevice();
 const players = new Map();
 export const warnings = { full: null }; // app.js shows a message when saving fails

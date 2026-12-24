@@ -17,6 +17,8 @@ self.FILES = [
  "js/games/signal.js",
  "js/games/slide.gen.js",
  "js/games/slide.js",
+ "js/i18n.js",
+ "js/i18n.zh.js",
  "js/levels.js",
  "js/names.js",
  "js/rng.js",

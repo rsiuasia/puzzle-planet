@@ -18,6 +18,7 @@ import './games/slide.js';
 import './games/signal.js';
 import './games/lineup.js';
 import './games/copycat.js';
+import { t, setLang } from './i18n.js';
 
 const root = document.documentElement;
 function layout() {
@@ -49,10 +50,11 @@ let warned = false;
 warnings.full = () => {
   if (warned) return;
   warned = true;
-  const d = dialog([h('h2', 'Saving does not work'), h('p', 'This device cannot save right now. Ask a grown-up to free some space or turn off Private Browsing.'), h('div.row', h('button.plain.dark', { onclick: () => d.close() }, 'OK'))], { cls: 'ask' });
+  const d = dialog([h('h2', t('Saving does not work')), h('p', t('This device cannot save right now. Ask a grown-up to free some space or turn off Private Browsing.')), h('div.row', h('button.plain.dark', { onclick: () => d.close() }, t('OK')))], { cls: 'ask' });
 };
 
 loadAll();
+setLang(device.lang);
 startVoice();
 navigator.storage?.persist?.().catch(() => {});
 

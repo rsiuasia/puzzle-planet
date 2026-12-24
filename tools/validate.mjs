@@ -7,7 +7,11 @@ import { makeMaze, mazeSpec, canMove, neighbor, DIRS, nextRoute } from '../js/ga
 import { makeSlide, slideSpec, slide, startState, solveSlide, isWin, neverStuck, allMatter } from '../js/games/slide.gen.js';
 import { makeSignal, fits, equal, possible } from '../js/games/signal.gen.js';
 import { makeLineup, singles, NUM } from '../js/games/lineup.gen.js';
-import { makeCopycat, gridOf } from '../js/games/copycat.gen.js';
+import { makeCopycat, gridOf, manyOf, kindsOf, picturesOf } from '../js/games/copycat.gen.js';
+import { setLang, missing, t as tr } from '../js/i18n.js';
+import { ZH } from '../js/i18n.zh.js';
+import { PARTS, TRIPS } from '../js/world/rocket.data.js';
+import { GAMES } from '../js/levels.js';
 import { NAME } from '../js/names.js';
 
 const PER_LEVEL = 200;
@@ -141,20 +145,49 @@ function checkLineup(level, seed) {
   if (rules.size !== 3) fail(`lineup level ${level} seed ${seed}: the same rule twice`);
 }
 
-// Copycat Comet: the right number of cards, one or two of them different, and every picture is there.
+// Copycat Comet: the right number of cards, the different ones really differ (and differ from each other), and every picture is there.
 function checkCopycat(level, seed) {
+  const kinds = kindsOf(level, seed);
+  if (new Set(kinds).size !== 3 || !kinds.includes('scene')) fail(`copycat level ${level} seed ${seed}: kinds ${kinds}`);
   for (const device of ['pad', 'phone']) for (let turn = 0; turn < 3; turn++) {
-    const q = makeCopycat(level, seed, turn, seed % 2, device), tag = `copycat ${device} level ${level} seed ${seed} question ${turn + 1}`;
-    if (q.n !== gridOf(level, device) || (device === 'phone' && q.n > 16)) fail(`${tag}: wrong size`);
-    if (q.odd.length !== (level >= 20 ? 2 : 1) || new Set(q.odd.map((o) => o.at)).size !== q.odd.length || q.odd.some((o) => o.at < 0 || o.at >= q.n)) fail(`${tag}: wrong different cards`);
-    for (const o of q.odd) {
-      if (o.how === 'pic' ? !o.pic || o.pic === q.base : o.how === 'turn' ? Math.abs(o.deg) < 8 : o.how === 'small' ? !(o.k < 0.9) : o.how === 'star' ? !(o.k > 0.14) : o.how !== 'flip') fail(`${tag}: the difference cannot be seen`);
-      if (!o.where || !o.yes) fail(`${tag}: no words`);
-    }
-    if (q.kind === 'pic' && q.odd.length > 1 && q.odd[0].pic === q.odd[1].pic) fail(`${tag}: the same change twice`);
-    for (const n of [q.base, ...q.odd.map((o) => o.pic).filter(Boolean)]) if (!existsSync(`art/${n}.webp`)) fail(`${tag}: no picture ${n}`);
+    const q = makeCopycat(level, seed, turn, seed % 2, device), tag = `copycat ${device} level ${level} seed ${seed} question ${turn + 1}`, text = JSON.stringify;
+    if (q.n !== gridOf(level, device, q.kind) || (device === 'phone' && q.n > 16)) fail(`${tag}: wrong size`);
+    if (q.odd.length !== manyOf(level) || new Set(q.odd.map((o) => o.at)).size !== q.odd.length || q.odd.some((o) => !(o.at >= 0 && o.at < q.n))) fail(`${tag}: wrong different cards`);
+    if (q.odd.some((o) => text(o.card) === text(q.card))) fail(`${tag}: nothing is different`);
+    if (q.kind !== 'spin' && new Set(q.odd.map((o) => text(o.card))).size !== q.odd.length) fail(`${tag}: the same change twice`);
+    if (q.odd.some((o) => !o.where || !o.yes || /undefined|\{/.test(o.where + o.yes))) fail(`${tag}: words`);
+    if (q.kind === 'scene' && new Set(q.card.map((c) => c.n)).size !== q.card.length) fail(`${tag}: the same thing twice`);
+    for (const n of picturesOf(q)) if (!existsSync(`art/${n}.webp`)) fail(`${tag}: no picture ${n}`);
     if (new Set(q.order).size !== q.n) fail(`${tag}: hint order`);
   }
+}
+
+// Every word in the game has a Chinese one, with the same { } places. The makers run in Chinese too.
+function checkWords() {
+  const keys = new Set(), walk = (dir) => readdirSync(dir).forEach((f) => {
+    const path = `${dir}/${f}`;
+    if (statSync(path).isDirectory()) return walk(path);
+    if (path.endsWith('.js') && !f.startsWith('i18n')) for (const m of readFileSync(path, 'utf8').matchAll(/(?<![\w.$])tr?\(\s*('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")/g)) keys.add(m[1].slice(1, -1));
+    return null;
+  });
+  walk('js');
+  globalThis.screen = { width: 820, height: 1180 };
+  setLang('zh');
+  for (const k of keys) tr(k);
+  for (const g of GAMES) { tr(g.name); for (const c of g.count || []) tr(c); for (let l = 1; l <= 30 && g.about; l++) g.about(l); }
+  for (const p of PARTS) [p.name, p.title, ...p.kinds].forEach((x) => tr(x));
+  for (const x of TRIPS) [x.name, x.label, ...x.facts].forEach((y) => tr(y));
+  for (const n of Object.values(NAME)) tr(n);
+  for (const x of [...Object.values(lineup.tags), ...Object.values(NUM)]) [x.say, x.no, x.ask].filter(Boolean).forEach((y) => tr(y));
+  for (let level = 1; level <= 30; level++) for (let i = 0; i < 40; i++) for (let turn = 0; turn < 3; turn++) {
+    const seed = level * 100003 + i * 7919 + 1, s = makeSignal(level, seed, turn), l = makeLineup(level, seed, turn, 0, lineup), c = makeCopycat(level, seed, turn, 0, 'pad');
+    for (const w of [s.yes, s.hint, s.hint2, ...(s.words ? s.gaps[0].options : []), ...l.reasons.map((r) => r.say), ...c.odd.flatMap((o) => [o.where, o.yes])]) if (/[A-Za-z{}]|undefined/.test(w)) fail(`words: "${w}" is not all Chinese`);
+  }
+  for (const k of missing) fail(`words: no Chinese for "${k}"`);
+  const holes = (x) => [...new Set(x.match(/\{\w+\}/g) || [])].sort().join();
+  for (const [k, v] of Object.entries(ZH)) if (holes(k) !== holes(v)) fail(`words: different { } in "${k}"`);
+  setLang('en');
+  console.log(`     ${keys.size} words found in the code, ${Object.keys(ZH).length} in Chinese`);
 }
 
 // The offline list in files.js must match what is really in the folder.
@@ -184,6 +217,7 @@ for (const [name, check] of Object.entries(games)) {
   for (let level = 1; level <= 30; level++) for (let i = 0; i < PER_LEVEL; i++) check(level, level * 100003 + i * 7919 + 1);
   console.log(`${bad === before ? 'ok  ' : 'BAD '} ${name}: 30 levels x ${PER_LEVEL} puzzles, ${((Date.now() - t) / 1000).toFixed(1)} s`);
 }
+if (!only.length || only.includes('words')) checkWords();
 checkFiles();
 console.log(bad ? `\n${bad} problems found.` : '\nAll good.');
 process.exit(bad ? 1 : 0);

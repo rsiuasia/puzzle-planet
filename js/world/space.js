@@ -6,31 +6,32 @@ import { play } from '../sound.js';
 import { say, autoSay } from '../voice.js';
 import { TRIPS, tripOf, nextTrip, powerOf, The } from './rocket.data.js';
 import { track } from './hangar.js';
+import { t as tr, join } from '../i18n.js';
 
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-const stamp = (t, date) => h('div.stamp', { 'aria-label': `Stamp: ${t.label}, ${date}` },
+const stamp = (t, date) => h('div.stamp', { 'aria-label': tr('Stamp: {place}, {date}', { place: tr(t.label), date }) },
   svg('<circle cx="60" cy="60" r="55" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="5 4"/>', 120, '0 0 120 120'),
-  h('b', t.label), h('small', date.replaceAll('-', '.')));
+  h('b', tr(t.label)), h('small', date.replaceAll('-', '.')));
 
 register('space', () => {
   const p = ctx.player, power = powerOf(p.rocket), aim = nextTrip(p);
   const visit = (t) => {
     play('tap');
     if (power >= t.power) return go('trip', { to: t.id });
-    const text = `${The(t)} needs power ${t.power}. Your rocket has ${power}. Make your rocket stronger!`;
-    const d = dialog([h('div.speech', img('full_Hog_happy', 'who'), h('p', text)), h('div.row', speaker(text), h('button.plain', { onclick: () => d.close() }, 'Not now'), button('My rocket', { kind: 'gold', onclick: () => go('hangar') }))]);
+    const text = tr('{place} needs power {n}. Your rocket has {have}. Make your rocket stronger!', { place: The(t), n: t.power, have: power });
+    const d = dialog([h('div.speech', img('full_Hog_happy', 'who'), h('p', text)), h('div.row', speaker(text), h('button.plain', { onclick: () => d.close() }, tr('Not now')), button(tr('My rocket'), { kind: 'gold', onclick: () => go('hangar') }))]);
     autoSay(text);
     return null;
   };
   const world = (t) => {
     const open = power >= t.power, been = p.trips[t.id];
-    return h(`button.world${open ? '' : '.shut'}`, { 'aria-label': `${t.label}, power ${t.power}, ${been ? 'visited' : open ? 'ready to fly' : 'locked'}`, onclick: () => visit(t) },
-      h('span.wpic', img('sp_' + t.id, t.id)), h('span.wname', t.label),
-      h('span.wpow', been ? icon('check', 24, 5) : !open && icon('lock', 26, 3), been ? 'Visited' : open ? 'Ready!' : `Power ${t.power}`));
+    return h(`button.world${open ? '' : '.shut'}`, { 'aria-label': tr('{place}, power {n}', { place: tr(t.label), n: t.power }) + (been ? tr(', visited') : open ? tr(', ready to fly') : tr(', locked')), onclick: () => visit(t) },
+      h('span.wpic', img('sp_' + t.id, t.id)), h('span.wname', tr(t.label)),
+      h('span.wpow', been ? icon('check', 24, 5) : !open && icon('lock', 26, 3), been ? tr('Visited') : open ? tr('Ready!') : tr('Power {n}', { n: t.power })));
   };
-  const text = !aim ? 'You have all 5 stamps! Fly again any time.' : power >= aim.power ? `Your rocket has power ${power}. You can fly to ${aim.name}!` : `Your rocket has power ${power}. ${The(aim)} needs ${aim.power}.`;
-  const el = scene('space', 'space', topbar(ctx, { title: 'Explorer Passport', back: () => go('map') }),
-    h('div.tabs', h('button.tab', { onclick: () => { play('tap'); soon('Earth'); } }, 'Earth'), h('button.tab.on', { 'aria-pressed': 'true' }, 'Space')),
+  const text = !aim ? tr('You have all 5 stamps! Fly again any time.') : power >= aim.power ? tr('Your rocket has power {n}. You can fly to {place}!', { n: power, place: tr(aim.name) }) : tr('Your rocket has power {n}. {place} needs {need}.', { n: power, place: The(aim), need: aim.power });
+  const el = scene('space', 'space', topbar(ctx, { title: tr('Explorer Passport'), back: () => go('map') }),
+    h('div.tabs', h('button.tab', { onclick: () => { play('tap'); soon(tr('Earth')); } }, tr('Earth')), h('button.tab.on', { 'aria-pressed': 'true' }, tr('Space'))),
     h('div.worlds', TRIPS.map(world)),
     h('button.card.powerbar', { onclick: () => { play('tap'); aim && power >= aim.power ? go('trip', { to: aim.id }) : go('hangar'); } }, rocket(p, '', false), h('span.pmain', h('span', text), track(power, aim ? aim.power : 1))));
   return { el, say: text, assets: [bgArt('space'), 'coin', ...TRIPS.map((t) => 'sp_' + t.id)], next: [bgArt('hangar'), 'full_Hog_happy'] };
@@ -43,12 +44,12 @@ register('trip', ({ to }) => {
   const timers = [], later = (ms, f) => timers.push(setTimeout(() => { if (!dead) f(); }, ms));
   const first = !p.trips[t.id];
   const ship = h('div.ship', h('div.shake', rocket(p, 'fire'), rocket(p, 'cold', false)));
-  const title = t.gas ? `You reached ${t.name}!` : `You landed on ${t.name}!`;
-  const note = t.gas ? `${t.label} has no hard ground. Your rocket floats above the clouds.` : '';
+  const title = t.gas ? tr('You reached {place}!', { place: tr(t.name) }) : tr('You landed on {place}!', { place: tr(t.name) });
+  const note = t.gas ? tr('{place} has no hard ground. Your rocket floats above the clouds.', { place: tr(t.label) }) : '';
   const seal = h('div.sealbox', stamp(t, p.trips[t.id] || today()));
   const facts = h('div.card.facts', h('h2', title), note && h('p.gasnote', note),
-    h('ol', t.facts.map((f, i) => h('li', h('span.fnum', String(i + 1)), h('span', f), h('button.round.speaker', { 'aria-label': 'Say it again', onclick: () => say(f) }, icon('speaker', 28))))),
-    h('div.frow2', seal, button('Back to space', { kind: 'gold', onclick: () => go('space') })));
+    h('ol', t.facts.map((f) => tr(f)).map((f, i) => h('li', h('span.fnum', String(i + 1)), h('span', f), h('button.round.speaker', { 'aria-label': tr('Say it again'), onclick: () => say(f) }, icon('speaker', 28))))),
+    h('div.frow2', seal, button(tr('Back to space'), { kind: 'gold', onclick: () => go('space') })));
   const count = h('div.countdown', { 'aria-live': 'polite' });
   const el = scene('space', `trip.${t.gas ? 'gas' : 'solid'}.t-${t.id}`, h('div.flystars'), h('div.planetbig', img('sp_' + t.id)), ship, count, facts);
   function land() {
@@ -58,7 +59,7 @@ register('trip', ({ to }) => {
     count.textContent = '';
     el.classList.remove('go'); el.classList.add('landed');
     play('stop');
-    later(calm() ? 0 : 1100, () => { el.classList.add('read'); autoSay(`${title} ${note}`); });
+    later(calm() ? 0 : 1100, () => { el.classList.add('read'); autoSay(join(title, note)); });
     later(calm() ? 100 : 1900, () => { seal.classList.add('on'); play(first ? 'win' : 'pick'); });
   }
   const start = () => { count.textContent = ''; el.classList.add('go'); play('slide'); later(calm() ? 200 : 2600, land); };

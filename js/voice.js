@@ -1,15 +1,30 @@
 // Reads text aloud with a voice that lives on the device. Voices that need the internet are not used.
 import { device } from './store.js';
+import { zh } from './i18n.js';
 
 const synth = window.speechSynthesis;
 let voice = null;
 
+const here = (test) => (synth?.getVoices() || []).filter((v) => v.localService && test.test(v.lang));
+const MANDARIN = /^(zh|cmn)[-_](Hant[-_])?TW/i, CANTONESE = /^(yue|zh[-_](Hant[-_])?HK)/i;
+// The kinds of Chinese this device can read aloud.
+export const zhVoices = () => [['TW', '國語', MANDARIN], ['HK', '廣東話', CANTONESE]].filter(([, , test]) => here(test).length);
+
+function findZh() {
+  const tw = here(MANDARIN), hk = here(CANTONESE), any = here(/^(zh|cmn)/i);
+  if (!device.zhVoice && tw.length && hk.length) device.zhVoice = navigator.languages?.some((l) => CANTONESE.test(l)) ? 'HK' : 'TW';
+  const mine = device.zhVoice === 'HK' ? [...hk, ...tw] : [...tw, ...hk];
+  return mine[0] || any[0] || null;
+}
 function find() {
-  const list = (synth?.getVoices() || []).filter((v) => v.localService && /^en/i.test(v.lang));
+  if (zh()) { voice = findZh(); document.documentElement.classList.toggle('no-voice', !voice); return; }
+  const list = here(/^en/i);
   const us = list.filter((v) => /^en[-_]US/i.test(v.lang));
   voice = us.find((v) => /samantha|ava|allison|zira|aria/i.test(v.name)) || us.find((v) => v.default) || us[0] || list[0] || null;
   document.documentElement.classList.toggle('no-voice', !voice);
 }
+
+export const findVoice = find;
 
 export function startVoice() {
   if (!synth) { document.documentElement.classList.add('no-voice'); return; }
@@ -25,7 +40,7 @@ export function say(text) {
   if (!voice) find();
   if (!voice) return;
   synth.cancel();
-  const u = new SpeechSynthesisUtterance(text.replace(/×/g, ' by '));
+  const u = new SpeechSynthesisUtterance(zh() ? text.replace(/×/g, '乘').replace(/−/g, '減') : text.replace(/×/g, ' by '));
   u.voice = voice; u.lang = voice.lang; u.rate = device.rate;
   synth.speak(u);
 }

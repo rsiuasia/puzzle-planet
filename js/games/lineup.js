@@ -4,6 +4,7 @@ import { quiz } from './quiz.js';
 import { play } from '../sound.js';
 import { NAME, cap } from '../names.js';
 import { makeLineup, NUM } from './lineup.gen.js';
+import { t, join, end, zh } from '../i18n.js';
 
 let data = null;
 const DRAWN = {
@@ -14,8 +15,10 @@ const DRAWN = {
   water: '<path d="M6 26q9-11 18 0t18 0 18 0M6 44q9-11 18 0t18 0 18 0" fill="none" stroke="#5B8DEF" stroke-width="7" stroke-linecap="round"/>',
 };
 const pic = (i) => (/^(it|sp|head)_/.test(i) ? img(i) : i[0] === '#' ? svg(`<circle cx="33" cy="33" r="24" fill="${i}"/>`, 62, '0 0 66 66') : DRAWN[i] ? svg(DRAWN[i], 62, '0 0 66 66') : h('b.numic', i));
-const name = (c) => NAME[c] || String(c);
-const the = (c) => (NAME[c] ? (/^sp_(?!moon)/.test(c) ? NAME[c] : `the ${NAME[c]}`) : String(c));
+const name = (c) => (NAME[c] ? t(NAME[c]) : String(c));
+const the = (c) => (NAME[c] ? (/^sp_(?!moon)/.test(c) ? t(NAME[c]) : t('the {thing}', { thing: t(NAME[c]) })) : String(c));
+
+const isnt = (c, no) => end(cap(the(c)) + (zh() ? '' : ' ') + t(no)); // "The ball is not a planet."
 
 quiz('lineup', {
   bg: 'green', title: 'Alien Lineup',
@@ -27,7 +30,7 @@ quiz('lineup', {
     const tags = q.numbers ? NUM : data.tags, main = tags[q.rule[0]], others = q.cards.filter((_, i) => i !== q.odd);
     const has = (c, id) => (q.numbers ? NUM[id].test(c) : data.pictures[c].yes.includes(id));
     const fails = q.rule.find((id) => !has(q.cards[q.odd], id));
-    const why = `${cap(the(q.cards[q.odd]))} ${tags[fails].no}. ${q.reasons[q.right].say}.`;
+    const why = join(isnt(q.cards[q.odd], tags[fails].no), end(q.reasons[q.right].say));
     const row = h('div.lcards'), list = h('div.reasons'), under = h('div.under');
     let help = 0;
 
@@ -35,7 +38,7 @@ quiz('lineup', {
       const pair = help ? others.slice(0, help > 1 ? 3 : 2) : [];
       row.replaceChildren(...q.cards.map((c, i) => {
         const out = st.out.includes(i), odd = i === q.odd && (st.found || win);
-        return h(`button.lcard${out ? '.out' : ''}${odd ? '.odd' : ''}${pair.includes(c) ? '.pair' : ''}`, { 'aria-label': cap(name(c)) + (out ? ', not this one' : ''), onclick: () => tap(i) },
+        return h(`button.lcard${out ? '.out' : ''}${odd ? '.odd' : ''}${pair.includes(c) ? '.pair' : ''}`, { 'aria-label': cap(name(c)) + (out ? t(', not this one') : ''), onclick: () => tap(i) },
           NAME[c] ? img(c) : h('b.bignum', String(c)), out && markTry(), odd && win && markYes());
       }));
       list.replaceChildren(...q.reasons.map((r, k) => {
@@ -48,35 +51,35 @@ quiz('lineup', {
       if (api.busy() || st.found || st.out.includes(i)) return;
       if (i === q.odd) {
         st.found = true; st.tries = 0; st.rout = []; help = 0;
-        play('pick'); api.save(); draw(); api.ask('Yes! Now tell me why');
+        play('pick'); api.save(); draw(); api.ask(t('Yes! Now tell me why'));
         return;
       }
       if (i in q.nice && !st.nice.includes(i)) { // a true reason is never wrong
         st.nice.push(i); play('tap'); api.save();
-        api.note('Good thinking! Can you find another one?', true);
+        api.note(t('Good thinking! Can you find another one?'), true);
         return;
       }
       st.out.push(i);
-      const [a, b] = others, show = api.miss(`Not that one. ${main.ask}`, `Three of them go together. ${cap(the(a))} and ${the(b)} are two of them.`);
+      const [a, b] = others, show = api.miss(join(t('Not that one.'), t(main.ask)), join(t('Three of them go together.'), t('{a} and {b} are two of them.', { a: cap(the(a)), b: the(b) })));
       if (st.tries === 2) help = 1;
       draw();
       if (show) demo();
     }
     function because(k) {
       if (api.busy() || !st.found || st.rout.includes(k)) return;
-      if (k === q.right) { draw(true); api.right(`Yes! ${q.reasons[k].say}.`); return; }
+      if (k === q.right) { draw(true); api.right(join(t('Yes!'), end(q.reasons[k].say))); return; }
       st.rout.push(k);
       const ids = q.wrong[k], c = others.find((x) => ids.some((id) => !has(x, id))), id = ids.find((x) => !has(c, x));
-      const show = api.miss(`Not quite. ${cap(the(c))} ${tags[id].no}.`);
+      const show = api.miss(join(t('Not quite.'), isnt(c, tags[id].no)));
       draw();
       if (show) demo();
     }
-    function demo() { help = 2; draw(true); api.demo(`Look: ${why}`); }
+    function demo() { help = 2; draw(true); api.demo(join(t('Look:'), why)); }
     if (st.tries > 1 && !st.found) help = 1;
     draw();
-    const ask = "Which one doesn't belong?";
+    const ask = t("Which one doesn't belong?");
     return {
-      ask: st.found ? 'Yes! Now tell me why' : ask, demo, own: !st.found,
+      ask: st.found ? t('Yes! Now tell me why') : ask, demo, own: !st.found,
       el: (line) => { under.replaceChildren(list, img('full_Elena_happy', 'elena')); return [h('div.ltop', api.askEl(ask)), row, line, under]; },
     };
   },
