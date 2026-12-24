@@ -15,6 +15,8 @@ import { makeShop, kindsOf as shopKinds, wordsOf, nameOf, ITEMS } from '../js/ga
 import { SCENES } from '../js/games/jigsaw.list.js';
 import { growth, takenOut, visit, openVault, inVault } from '../js/world/bank.data.js';
 import { CONTINENTS, makeAsk, jumps } from '../js/world/passport.data.js';
+import { pickStory, giftSize, GOOD_AT } from '../js/world/friends.data.js';
+import { FRIENDS } from '../js/store.js';
 import { setLang, missing, t as tr } from '../js/i18n.js';
 import { ZH } from '../js/i18n.zh.js';
 import { PARTS, TRIPS } from '../js/world/rocket.data.js';
@@ -261,6 +263,38 @@ function checkPassport() {
   console.log(`ok   Explorer Passport: ${d.countries.length} countries, ${ids.size} places`);
 }
 
+// The friend stories: enough of each kind, both languages, a kind way through every story, and never more than one a day.
+function checkFriends() {
+  const list = JSON.parse(readFileSync('data/friends.json', 'utf8')), count = {}, ids = new Set(), art = readFileSync('js/world/friends.art.js', 'utf8');
+  const two = (s, k, v) => { if (!Array.isArray(v) || v.length !== 2 || !v[0]?.trim() || !/[\u4e00-\u9fff]/.test(v[1] || '') || /[\u4e00-\u9fff]/.test(v[0]) || /[a-z]{2}/.test(v[1].replace(new RegExp(FRIENDS.join('|'), 'g'), '').replace('{n}', ''))) fail(`friends: ${s.id} ${k}`); };
+  for (const s of list) {
+    if (ids.has(s.id) || !/^\w+$/.test(s.id) || !FRIENDS.includes(s.friend)) fail(`friends: ${s.id}`);
+    ids.add(s.id); count[s.feeling] = (count[s.feeling] || 0) + 1; count[s.friend] = (count[s.friend] || 0) + 1;
+    for (const k of ['title', 'look', 'end', 'talk']) two(s, k, s[k]);
+    if (s.feeling === 'gift') { for (const k of ['give', 'yes', 'no', 'gave', 'kept']) two(s, k, s[k]); if (s.coins !== s.give[0].includes('{n}')) fail(`friends: ${s.id} coins`); continue; }
+    two(s, 'hint', s.hint); two(s, 'back', s.back);
+    if (s.ask.length !== 3 || s.ask.filter((a) => a.kind).length < 1 || s.help.length !== 4 || s.help.filter((a) => a.ok).length < 2 || s.help.every((a) => a.ok)) fail(`friends: ${s.id} choices`);
+    for (const a of [...s.ask, ...s.help]) { two(s, 'text', a.text); two(s, 'reply', a.reply); }
+    for (const a of s.help) if (/_/.test(a.pic) ? !existsSync(`art/${a.pic}.webp`) : !art.includes(`\n  ${a.pic}: `)) fail(`friends: ${s.id} has no picture ${a.pic}`);
+    if (s.feeling === 'long' && (!s.note || !s.help.some((a) => a.ok && /grown-up/.test(a.text[0])))) fail(`friends: ${s.id} must tell a grown-up`);
+  }
+  for (const k of ['sad', 'angry', 'scared', 'sick', 'left']) if (!(count[k] >= 3)) fail(`friends: too few ${k}`);
+  if (!(count.long >= 2) || !(count.gift >= 4) || FRIENDS.some((f) => !(count[f] >= 3))) fail('friends: too few stories');
+  // 200 days with different amounts of coins
+  for (let coins = 0; coins <= 400; coins += 7) {
+    if (giftSize(coins) > 20 || giftSize(coins) > coins / 4) fail(`friends: gift of ${giftSize(coins)} from ${coins}`);
+    const p = { asked: {}, coins }, gifts = [], seen = new Set();
+    for (let d = 0; d < 200; d++) {
+      const day = new Date(Date.UTC(2026, 11, 1 + d)).toISOString().slice(0, 10), s = pickStory(list, p, day);
+      p.asked[s.id] = day; seen.add(s.id); if (s.feeling === 'gift') gifts.push(d);
+      if (s.coins && giftSize(coins) < 5) fail('friends: asks for coins he does not have');
+    }
+    if (gifts.some((d, i) => i && (d - gifts[i - 1] < 7 || d - gifts[i - 1] > 14))) fail(`friends: gift days ${gifts}`);
+    if (coins >= 20 && seen.size !== list.length) fail('friends: some stories never come');
+  }
+  console.log(`ok   Friends: ${list.length} stories`);
+}
+
 // Every word in the game has a Chinese one, with the same { } places. The makers run in Chinese too.
 function checkWords() {
   const keys = new Set(), walk = (dir) => readdirSync(dir).forEach((f) => {
@@ -280,6 +314,7 @@ function checkWords() {
   const world = JSON.parse(readFileSync('content/countries.json', 'utf8'));
   CONTINENTS.forEach((c) => tr(c[0])); world.later.forEach((c) => tr(c.name));
   for (const c of world.countries) { [c.name, c.capital, c.fact.label, c.fact.value, 'Capital city', 'Hello', 'From home'].forEach((x) => tr(x)); for (const s of c.sites) [s.name, s.wow, s.ask.q, ...s.story.flat().filter((x) => !/^\d+$/.test(x))].forEach((x) => tr(x)); }
+  Object.values(GOOD_AT).forEach((x) => tr(x)); ['Sad', 'Angry', 'Scared', 'Happy', 'Sick', 'Left out'].forEach((x) => tr(x));
   for (const word of ['big triangle', 'middle triangle', 'small triangle', 'square', 'slanted piece', 'Checkout', 'Budget Mission', 'Shopkeeper', 'Check the bill']) tr(word);
   for (const m of readFileSync('js/games/shop.js', 'utf8').match(/const NEWS = \{[\s\S]*?\};/)[0].matchAll(/: '([^']+)'/g)) tr(m[1]);
   for (const x of [...Object.values(lineup.tags), ...Object.values(NUM)]) [x.say, x.no, x.ask].filter(Boolean).forEach((y) => tr(y));
@@ -328,6 +363,7 @@ for (const [name, check] of Object.entries(games)) {
 }
 if (!only.length || only.includes('bank')) checkBank();
 if (!only.length || only.includes('passport')) checkPassport();
+if (!only.length || only.includes('friends')) checkFriends();
 if (!only.length || only.includes('words')) checkWords();
 checkFiles();
 console.log(bad ? `\n${bad} problems found.` : '\nAll good.');

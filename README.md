@@ -23,6 +23,12 @@ Add it to `countries` in `content/countries.json`: name, continent, cost (about 
 `since: 1889` asks how many years ago that was. `from` and `to` ask how far apart two numbers are.
 Put the pictures in `art/`, the Chinese texts in `js/i18n.zh.js`, then follow the steps above.
 
+## Add a friend story
+
+Add it to `data/friends.json`. Every text is a pair: English, then traditional Chinese. `feeling` is `sad`, `angry`, `scared`, `sick`, `left` (left out), `long` (sad for many days) or `gift` (giving something up).
+A story has 3 questions (`kind: true` for the kind ones) and 4 ways to help (`ok: true` for the ones that help). `back` is what the friend says later when helping in return, and `talk` is the question for grown-ups.
+The small pictures are in `js/world/friends.art.js`, or use the name of a picture in `art/`. Then follow the steps above.
+
 ## Where things are
 
 | Folder | What is in it |
@@ -31,6 +37,6 @@ Put the pictures in `art/`, the Chinese texts in `js/i18n.zh.js`, then follow th
 | `js/world/` | Players, star map, levels, Grown-ups |
 | `js/i18n.js`, `js/i18n.zh.js` | The language: English words are the keys, traditional Chinese is in the second file |
 | `js/store.js` | Saving, backup and restore |
-| `content/` | Country facts |
+| `content/`, `data/` | Country facts, friend stories, picture facts |
 | `art/`, `icons/`, `fonts/` | Pictures, app icons and the Fredoka font (license in the folder) |
 | `tools/` | Checks to run on a computer. The game does not use them. |
