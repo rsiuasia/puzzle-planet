@@ -11,7 +11,7 @@ import { shipLayers } from './copycat.gen.js';
 import { makeMemory, memorySpec, cardOf } from './memory.gen.js';
 import { t, join, end } from '../i18n.js';
 
-const COLS = { wide: { 12: 4, 15: 5, 16: 6, 18: 6, 20: 7 }, tall: { 12: 3, 15: 3, 16: 4, 18: 4, 20: 4 } };
+const COLS = { wide: { 6: 3, 8: 4, 10: 5, 12: 4, 14: 5, 15: 5, 16: 6, 18: 6, 20: 7 }, tall: { 6: 2, 8: 2, 10: 4, 12: 3, 14: 4, 15: 3, 16: 4, 18: 4, 20: 4 } };
 const TASK = {
   same: 'Find the pairs', shadow: 'Match each picture with its shadow', faces: 'Same friend, same face!', ships: 'Match the rockets that are the same', word: 'Match each picture with its word',
   sum: 'Match each sum with its answer', times: 'Match each sum with its answer', twins: 'Match the sums that make the same number', three: 'Find three of a kind', threefaces: 'Find three faces that are the same', mix: 'Pictures, shadows, words and sums!',

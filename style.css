@@ -327,7 +327,7 @@ input::placeholder { color: #7883B4; opacity: 1; }
 
 /* Memory Planet */
 .mbox { flex: 1; min-height: 0; container-type: size; display: grid; place-items: center; }
-.mgrid { --g: 1.4rem; --c: min((100cqw - var(--g) * (var(--n) - 1)) / var(--n), (100cqh - var(--g) * var(--r)) / var(--r)); display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: var(--g); width: calc(var(--c) * var(--n) + var(--g) * (var(--n) - 1) + 1px); perspective: 120rem; }
+.mgrid { --g: 1.4rem; --c: min(20rem, (100cqw - var(--g) * (var(--n) - 1)) / var(--n), (100cqh - var(--g) * var(--r)) / var(--r)); display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: var(--g); width: calc(var(--c) * var(--n) + var(--g) * (var(--n) - 1) + 1px); perspective: 120rem; }
 .wide .mgrid { --n: var(--w); --r: var(--wr); } .tall .mgrid { --n: var(--t); --r: var(--tr); --g: 1rem; }
 .mcardb { position: relative; width: var(--c); height: var(--c); container-type: size; }
 /* Each side turns by itself and is hidden when it is away, so a closed card can never show its picture */

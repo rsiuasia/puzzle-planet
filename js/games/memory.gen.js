@@ -8,13 +8,13 @@ import { NAME } from '../names.js';
 
 // kind, groups, cards trade places
 const LEVELS = [
-  ['same', 6], ['same', 8], ['same', 9], ['same', 10],
-  ['shadow', 6], ['shadow', 8], ['shadow', 9], ['shadow', 10],
-  ['faces', 6], ['faces', 8], ['ships', 8], ['faces', 10],
-  ['word', 8], ['word', 10], ['sum', 8], ['times', 10],
+  ['same', 3], ['same', 4], ['same', 5], ['same', 6],
+  ['shadow', 5], ['shadow', 6], ['shadow', 7], ['shadow', 8],
+  ['faces', 6], ['faces', 7], ['ships', 7], ['faces', 8],
+  ['word', 8], ['word', 9], ['sum', 8], ['times', 9],
   ['three', 4], ['three', 5], ['three', 6], ['threefaces', 6],
-  ['same', 8, 1], ['shadow', 8, 1], ['same', 10, 1], ['faces', 8, 1],
-  ['twins', 8], ['three', 6, 1], ['ships', 10, 1], ['times', 10, 1], ['twins', 10], ['mix', 10, 1],
+  ['same', 6, 1], ['shadow', 7, 1], ['same', 8, 1], ['faces', 8, 1],
+  ['twins', 8], ['three', 6, 1], ['ships', 9, 1], ['times', 10, 1], ['twins', 10], ['mix', 10, 1],
 ];
 export const memorySpec = (level) => { const [kind, groups, swap = 0] = LEVELS[level - 1], size = kind.startsWith('three') ? 3 : 2; return { kind, groups, swap: !!swap, size, goal: size === 3 ? Math.round(groups * 2.8) : groups * 2 }; };
 
