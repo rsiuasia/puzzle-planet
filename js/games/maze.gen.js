@@ -84,6 +84,7 @@ function measure(open, n, start, goal) {
   return { path, attach, off, deadEnds, score: path.length + junctions * 2 + falseRoads * 0.35 };
 }
 
+export const lookOf = (p) => ({ id: p.open.join('') }); // for fresh.js
 export function makeMaze(level, seed, device = 'pad') {
   const { n, extras, hard } = mazeSpec(level, device);
   const r = rng(seed);

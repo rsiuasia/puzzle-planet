@@ -1,6 +1,6 @@
 // Keeps the whole game on the device so it works offline.
 // Change VERSION for every update that goes live. Without that, devices keep the old game.
-const VERSION = '1.8.1';
+const VERSION = '1.9.0';
 importScripts('./files.js?v=' + VERSION);
 const CACHE = 'puzzle-planet-' + VERSION;
 

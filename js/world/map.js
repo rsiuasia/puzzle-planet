@@ -111,7 +111,7 @@ register('done', ({ game, level, pay }) => {
       h('div.card.dcard', h('div.plus5', big, `+${pay}`),
         cost && h('div.goal', img(pic), h('div', h('span', t('{part} level {n}: {have} of {cost}', { part: t(PART_NAME[key]), n: to, have: Math.min(p.coins, cost), cost })), h('div.track', bar))),
         cost && (left > 0 ? askMore : h('div.askmore.flat', t('You have enough coins for it!')))),
-      h('div.dbtns', button(t('Next puzzle'), { kind: 'gold', ic: 'play', cls: 'big', onclick: () => go(game, { level: isDone(p, game, 30) && doneCount(p, game) === 30 ? level : nextLevel(p, game) }) }),
+      h('div.dbtns', button(t('Next level'), { kind: 'gold', ic: 'play', cls: 'big', onclick: () => go(game, { level: isDone(p, game, 30) && doneCount(p, game) === 30 ? level : nextLevel(p, game) }) }),
         button(t('My rocket'), { cls: 'big.navy', onclick: () => go('hangar') })))));
   const pill = el.querySelector('.pill'), num = pill.querySelector('b');
   num.textContent = p.coins - pay;

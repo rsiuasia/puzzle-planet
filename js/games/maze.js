@@ -2,12 +2,12 @@
 import { h, scene, topbar, img, button, speaker, feedback, calm } from '../ui.js';
 import { register, go, bgArt } from '../router.js';
 import { ctx } from '../ctx.js';
-import { finishLevel } from '../store.js';
+import { roundOf, dots as roundDots, solved } from './rounds.js';
+import { pickFresh } from './fresh.js';
 import { mazeDevice } from '../levels.js';
-import { newSeed } from '../rng.js';
 import { autoSay } from '../voice.js';
 import { play } from '../sound.js';
-import { makeMaze, canMove, openings, nextRoute, neighbor, DIRS } from './maze.gen.js';
+import { makeMaze, lookOf, canMove, openings, nextRoute, neighbor, DIRS } from './maze.gen.js';
 import { MazeBoard } from './maze.draw.js';
 import { thanksFrom } from '../world/friends.js';
 import { t, join } from '../i18n.js';
@@ -27,7 +27,8 @@ register('maze', async ({ level, help }) => {
   const thanks = help && await thanksFrom(help);
   const player = ctx.player, key = `maze:${level}`;
   let s = player.puzzles[key];
-  if (!good(s)) { const p = makeMaze(level, newSeed(), mazeDevice()); s = player.puzzles[key] = { p, trail: [p.start], got: [], hint: null, moves: 0 }; }
+  const turn = roundOf(s);
+  if (!good(s)) { const p = pickFresh(player, 'maze', (n) => makeMaze(level, n, mazeDevice()), lookOf).q; s = player.puzzles[key] = { turn, p, trail: [p.start], got: [], hint: null, moves: 0 }; }
   const p = s.p;
   const save = () => ctx.save();
   save();
@@ -48,7 +49,8 @@ register('maze', async ({ level, help }) => {
   const board = h('div.mboard', cv, goal, items, rover);
   const card = h('div.card.mcard'), lead = h('div.lead'), foot = h('div.mfoot');
   const friend = () => button(t('Ask a friend'), { pic: 'head_Zoe_happy', cls: 'askf', onclick: () => { if (over) return; save(); go('askfriend', { game: 'maze', level }); } });
-  const el = scene('maze', 'maze', topbar(ctx, { title: t('Maze Moon'), sub: t('Level {n}', { n: level }), back: () => { ctx.remember(null); go('levels', { game: 'maze' }); } }),
+  const dotBox = roundDots(turn);
+  const el = scene('maze', 'maze', topbar(ctx, { title: t('Maze Moon'), sub: [h('span.lvl', t('Level {n}', { n: level })), dotBox], back: () => { ctx.remember(null); go('levels', { game: 'maze' }); } }),
     lead, h('div.play', h('div.boardbox', board), h('div.side', card, button(t('Undo'), { ic: 'undo', cls: 'undo', onclick: undo }), button(t('Hint'), { kind: 'gold', ic: 'hint', cls: 'hintb', onclick: () => hint() }), foot)));
 
   // mode: null (the task), 'hint', 'note' (a short message), 'win'
@@ -102,10 +104,12 @@ register('maze', async ({ level, help }) => {
     place(rover, spot[0], spot[1] - unit * 0.1, 1.25, `scaleX(${flip})`);
     raf = spot[0] === tx && spot[1] === ty ? 0 : requestAnimationFrame(render);
   }
+  let sized = 0; // the finger only finds the right cell when this fits the board
   const wake = () => { if (!raf && paint.size) raf = requestAnimationFrame(render); };
   function resize() {
     const size = board.clientWidth;
     if (!size) return;
+    sized = size;
     paint.resize(size);
     paint.cssSize = size; paint.edgeCss = size * 0.0076;
     unit = (size - paint.edgeCss * 2) / p.n;
@@ -115,6 +119,9 @@ register('maze', async ({ level, help }) => {
     cancelAnimationFrame(raf); raf = 0;
     render();
   }
+
+  const watch = new ResizeObserver(() => { if (board.clientWidth !== sized) resize(); }); // a message can make room for a bigger board
+  watch.observe(board);
 
   // ---- Driving ----
   function drive(to) {
@@ -142,11 +149,12 @@ register('maze', async ({ level, help }) => {
   }
   function win() {
     over = true; dragging = null; s.hint = null;
-    const pay = finishLevel(player, 'maze', level);
+    const on = solved(player, 'maze', level, turn);
+    dotBox.replaceWith(roundDots(turn, true));
     play('win');
     panel('win', has('gem') ? t('Yes! {rover} got there with all 3.', { rover: player.rover }) : t('Yes! {rover} found the crystal.', { rover: player.rover }));
     board.classList.add('won');
-    const next = () => { clearTimeout(timer); el.removeEventListener('pointerdown', next); go('done', { game: 'maze', level, pay }); };
+    const next = () => { clearTimeout(timer); el.removeEventListener('pointerdown', next); on(); };
     timer = setTimeout(next, 1500);
     setTimeout(() => el.addEventListener('pointerdown', next), 350);
   }
@@ -232,6 +240,6 @@ register('maze', async ({ level, help }) => {
   return {
     el, say: help ? '' : long, resize, shown: () => { resize(); if (help) hint(help); },
     assets: [bgArt('maze'), 'rover', 'head_Zoe_happy', `head_${help || s.friend || 'Zoe'}_happy`, 'coin', GOAL_ART(p), ...new Set(p.items.map((i) => ITEM_ART[i.t]))], next: [bgArt('moon'), 'full_Hog_happy', 'eng_2'],
-    left: () => { cancelAnimationFrame(raf); clearTimeout(timer); save(); },
+    left: () => { watch.disconnect(); cancelAnimationFrame(raf); clearTimeout(timer); save(); },
   };
 });

@@ -10,7 +10,10 @@ import { makeLineup, singles, NUM } from '../js/games/lineup.gen.js';
 import { makeCopycat, gridOf, manyOf, kindsOf, picturesOf } from '../js/games/copycat.gen.js';
 import { makeMemory, memorySpec, cardOf, value } from '../js/games/memory.gen.js';
 import { makeRepair, repairSpec, nextStep, snap, polyOf } from '../js/games/repair.gen.js';
-import { PIECES, PICTURES, shared, area } from '../js/games/tangram.js';
+import { buddyLayers } from '../js/games/buddy.js';
+import { pickFresh, mark } from '../js/games/fresh.js';
+import * as LOOK from './looks.mjs';
+import { PIECES, PICTURES, pictureFor, cellsOf, shared, area } from '../js/games/tangram.js';
 import { makeShop, kindsOf as shopKinds, wordsOf, nameOf, ITEMS } from '../js/games/shop.gen.js';
 import { SCENES } from '../js/games/jigsaw.list.js';
 import { growth, takenOut, visit, openVault, inVault } from '../js/world/bank.data.js';
@@ -173,16 +176,17 @@ function checkCopycat(level, seed) {
 
 // Memory Planet: the right number of cards, every card fits its own group and no other, and every picture is there.
 function checkMemory(level, seed) {
-  const q = makeMemory(level, seed), { groups, size } = memorySpec(level), tag = `memory level ${level} seed ${seed}`;
+  const turn = seed % 3, q = makeMemory(level, seed, turn), { groups, size } = memorySpec(level, turn), tag = `memory level ${level} seed ${seed}`;
   if (q.groups.length !== groups || q.order.length !== groups * size || new Set(q.order).size !== groups * size || groups * size > 20) fail(`${tag}: wrong number of cards`);
   const worth = [], looks = [];
   for (const g of q.groups) {
     if (g.cards.length !== size) fail(`${tag}: a group of ${g.cards.length}`);
     const nums = g.cards.filter((c) => c.num).map((c) => value(c.num));
     if (nums.length) { if (nums.length !== size || new Set(nums).size !== 1 || nums[0] < 1 || !Number.isInteger(nums[0])) fail(`${tag}: ${g.cards.map((c) => c.num)} do not match`); worth.push(nums[0]); }
-    looks.push(g.cards[0].n || (g.cards[0].ship && JSON.stringify(g.cards[0].ship)) || g.cards[0].num);
+    looks.push(g.cards[0].n || ((g.cards[0].ship || g.cards[0].buddy) && JSON.stringify(g.cards[0])) || g.cards[0].num);
     if (new Set(g.cards.map((c) => c.num || '')).size === 1 && nums.length) fail(`${tag}: the same sum twice`);
     for (const c of g.cards) if (c.n && !existsSync(`art/${c.n}.webp`)) fail(`${tag}: no picture ${c.n}`);
+    for (const c of g.cards) if (c.buddy) for (const n of buddyLayers(c.buddy)) if (!existsSync(`art/${n}.webp`)) fail(`${tag}: no picture ${n}`);
     for (const c of g.cards) if (c.word && c.word !== NAME[g.cards[0].n]) fail(`${tag}: wrong word ${c.word}`);
   }
   if (new Set(worth).size !== worth.length) fail(`${tag}: two groups make the same number`);
@@ -192,7 +196,7 @@ function checkMemory(level, seed) {
 
 // Rocket Repair: the 7 pieces fill the picture, and following the hints from the start finishes it.
 function checkRepair(level, seed) {
-  const picture = seed % 3 ? seed % PICTURES.length : level - 1, q = makeRepair(level, seed, picture), spec = repairSpec(level), tag = `repair level ${level} seed ${seed} picture ${picture}`;
+  const picture = seed % 4 ? pictureFor(level, seed % 3) : seed % PICTURES.length, q = makeRepair(level, seed, picture), spec = repairSpec(level), tag = `repair level ${level} seed ${seed} picture ${picture}`;
   const polys = q.answer.map((a) => polyOf(a.id, a));
   if (new Set(q.answer.map((a) => a.id)).size !== 7 || Math.abs(polys.reduce((s, p) => s + Math.abs(area(p)), 0) - 32) > 1e-6 || q.cells.length !== 128) fail(`${tag}: not all 7 pieces`);
   polys.forEach((p, i) => polys.slice(i + 1).forEach((o) => { if (shared(p, o) > 1e-6) fail(`${tag}: two pieces overlap`); }));
@@ -295,6 +299,38 @@ function checkFriends() {
   console.log(`ok   Friends: ${list.length} stories`);
 }
 
+// One player goes through all 30 levels of a game (3 questions each) again and again: nothing may come twice in the first round.
+function checkFresh() {
+  const slots = new Set();
+  for (let l = 1; l <= 30; l++) for (let t = 0; t < 3; t++) slots.add(pictureFor(l, t));
+  if (PICTURES.length !== 90 || slots.size !== 90 || [...slots].some((i) => !PICTURES[i])) fail('fresh: Rocket Repair needs 90 pictures, 3 for each level');
+  const shapes = new Set(PICTURES.map((p) => { const c = p.parts.flatMap(cellsOf).map((k) => k.split(',').map(Number)), x = Math.min(...c.map((k) => k[0])), y = Math.min(...c.map((k) => k[1])); return c.map(([a, b, k]) => [a - x, b - y, k].join()).sort().join('|'); }));
+  if (shapes.size !== 90 || new Set(PICTURES.map((p) => p.name)).size !== 90) fail('fresh: two tangram pictures are the same');
+  for (const [game, { make, look }] of Object.entries(LOOK.games(lineup))) {
+    const rounds = ['maze', 'slide'].includes(game) ? 1 : 3, again = [], things = new Set(), started = Date.now(); let worst = 0;
+    for (let player = 0; player < (rounds === 1 ? 1 : 3); player++) {
+      const p = {}, seen = new Set();
+      for (let round = 0; round < rounds; round++) {
+        again[round] ||= 0;
+        for (let level = 1; level <= 30; level++) {
+          const seed = (player * 7 + round) * 1000003 + level * 7919 + 1;
+          for (let turn = 0; turn < 3; turn++) {
+            const t0 = performance.now(), { q } = pickFresh(p, game, (n) => make(level, seed, turn, n), look, game === 'memory' ? 150 : 40), l = look(q);
+            worst = Math.max(worst, performance.now() - t0);
+            if (seen.has(l.id)) again[round]++;
+            seen.add(l.id); (l.things || []).forEach((x) => /^(it|sp|head|cc|full|site)_/.test(x) && things.add(x));
+          }
+        }
+      }
+      if (new Set(p.fresh[game].q).size !== p.fresh[game].q.length || p.fresh[game].q.length > 600) fail(`fresh: list of ${game}`);
+    }
+    if (again[0]) fail(`fresh: ${game} asks ${again[0]} questions twice in the first 30 levels`);
+    console.log(`     ${game}: repeats when all levels are played ${rounds} times: ${again.join(', ')}. ${things.size ? things.size + ' different pictures. ' : ''}Slowest pick ${worst.toFixed(0)} ms, ${((Date.now() - started) / 1000).toFixed(1)} s`);
+  }
+  if (mark('a') === mark('b')) fail('fresh: mark');
+  console.log('ok   Fresh questions');
+}
+
 // Every word in the game has a Chinese one, with the same { } places. The makers run in Chinese too.
 function checkWords() {
   const keys = new Set(), walk = (dir) => readdirSync(dir).forEach((f) => {
@@ -364,6 +400,7 @@ for (const [name, check] of Object.entries(games)) {
 if (!only.length || only.includes('bank')) checkBank();
 if (!only.length || only.includes('passport')) checkPassport();
 if (!only.length || only.includes('friends')) checkFriends();
+if (!only.length || only.includes('fresh')) checkFresh();
 if (!only.length || only.includes('words')) checkWords();
 checkFiles();
 console.log(bad ? `\n${bad} problems found.` : '\nAll good.');

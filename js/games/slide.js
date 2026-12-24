@@ -2,11 +2,11 @@
 import { h, scene, topbar, img, svg, icon, button, speaker, feedback, speech, calm } from '../ui.js';
 import { register, go, bgArt } from '../router.js';
 import { ctx } from '../ctx.js';
-import { finishLevel } from '../store.js';
-import { newSeed } from '../rng.js';
+import { roundOf, dots as roundDots, solved } from './rounds.js';
+import { pickFresh } from './fresh.js';
 import { autoSay } from '../voice.js';
 import { play } from '../sound.js';
-import { makeSlide, slideSpec, slide, startState, solveSlide, isWin, WAYS, WAY_NAME } from './slide.gen.js';
+import { makeSlide, lookOf, slideSpec, slide, startState, solveSlide, isWin, WAYS, WAY_NAME } from './slide.gen.js';
 import { askButton, friendHelps } from '../world/friends.js';
 import { t, join } from '../i18n.js';
 
@@ -41,7 +41,8 @@ function good(s, level) { // a saved puzzle is used only if every part makes sen
 register('slide', ({ level, help }) => {
   const player = ctx.player, name = player.rover, key = `slide:${level}`;
   let s = player.puzzles[key];
-  if (!good(s, level)) s = player.puzzles[key] = { p: makeSlide(level, newSeed()), moves: [] };
+  const turn = roundOf(s);
+  if (!good(s, level)) s = player.puzzles[key] = { turn, p: pickFresh(player, 'slide', (n) => makeSlide(level, n), lookOf).q, moves: [] };
   const { p } = s, { kind, extras } = slideSpec(level), save = () => ctx.save();
   save();
   ctx.remember('slide', level);
@@ -156,13 +157,14 @@ register('slide', ({ level, help }) => {
     return null;
   }
   function win() {
-    over = true; next = null;
+    over = true;
     const used = s.moves.length, text = used <= p.best ? t('Wow! {n} slides. That is the shortest way!', { n: used }) : t('Yes! You did it in {n} slides. The shortest way is {best}.', { n: used, best: p.best });
-    const pay = finishLevel(player, 'slide', level);
+    const next = solved(player, 'slide', level, turn);
+    dotBox.replaceWith(roundDots(turn, true));
     play('win'); board.classList.add('won'); goal.classList.add('taken');
     panel('win', text);
     let gone = false;
-    const on = () => { if (gone || dead) return; gone = true; go('done', { game: 'slide', level, pay }); };
+    const on = () => { if (gone || dead) return; gone = true; next(); };
     later(2100, on);
     later(400, () => el.addEventListener('pointerdown', on, { once: true }));
   }
@@ -229,7 +231,8 @@ register('slide', ({ level, help }) => {
 
   // ---- Screen ----
   const undoB = button(t('Undo'), { ic: 'undo', cls: 'undo', onclick: () => back(false) }), againB = button(t('Start again'), { cls: 'again', onclick: () => back(true) });
-  const el = scene('ice', 'slide', topbar(ctx, { title: t('Ice Slide'), sub: [t('Level {n}', { n: level }), h('span.tallonly', t(': ') + task)], friend: askButton('slide', level, () => over || sliding), back: () => { ctx.remember(null); go('levels', { game: 'slide' }); } }),
+  const dotBox = roundDots(turn);
+  const el = scene('ice', 'slide', topbar(ctx, { title: t('Ice Slide'), sub: [t('Level {n}', { n: level }), h('span.tallonly', t(': ') + task), dotBox], friend: askButton('slide', level, () => over || sliding), back: () => { ctx.remember(null); go('levels', { game: 'slide' }); } }),
     h('div.play', area, h('div.side', card, count, undoB, button(t('Hint'), { kind: 'gold', ic: 'hint', cls: 'hintb', onclick: hint }), againB, foot)));
   panel(null); draw();
 

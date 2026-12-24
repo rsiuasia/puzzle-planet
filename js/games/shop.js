@@ -4,7 +4,7 @@ import { quiz } from './quiz.js';
 import { ctx } from '../ctx.js';
 import { play } from '../sound.js';
 import { autoSay } from '../voice.js';
-import { makeShop, wordsOf, sumOf, nameOf, same, CASH } from './shop.gen.js';
+import { makeShop, lookOf, wordsOf, sumOf, nameOf, same, CASH } from './shop.gen.js';
 import { t, join, end } from '../i18n.js';
 
 const ryan = () => img('head_Ryan_happy', 'ryan');
@@ -29,7 +29,7 @@ function news(kind) {
 const LABEL = { budget: 'Budget Mission', give: 'Shopkeeper', bill: 'Check the bill' };
 
 quiz('shop', {
-  bg: 'shop', title: 'Space Shop', make: makeShop,
+  bg: 'shop', title: 'Space Shop', make: makeShop, look: lookOf,
   assets: (q) => ['head_Ryan_happy', ...q.items.map((x) => x.n)],
   build(q, st, api) {
     const view = { budget, give, bill }[q.kind] || sum;

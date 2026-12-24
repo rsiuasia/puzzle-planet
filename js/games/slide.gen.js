@@ -84,6 +84,7 @@ export function allMatter(p) {
     && (!p.cracks.length || length({ ...p, cracks: [] }) !== p.best);
 }
 
+export const lookOf = (p) => ({ id: JSON.stringify([p.start, p.goal, p.rocks.slice().sort((a, b) => a - b), p.wrench, p.turns, p.cracks]) }); // for fresh.js
 export function makeSlide(level, seed) {
   const spec = slideSpec(level), { n, min, max, extras } = spec, r = rng(seed), all = n * n;
   const has = (k) => extras.includes(k);

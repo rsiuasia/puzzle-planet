@@ -3,7 +3,7 @@ import { h, img, markTry, markYes } from '../ui.js';
 import { quiz } from './quiz.js';
 import { play } from '../sound.js';
 import { NAME, cap } from '../names.js';
-import { makeSignal } from './signal.gen.js';
+import { makeSignal, lookOf } from './signal.gen.js';
 import { t, join } from '../i18n.js';
 
 const SCALE = [0.46, 0.7, 1];
@@ -18,7 +18,7 @@ const show = (v) => (typeof v === 'object'
 const signed = (d) => (d < 0 ? `−${-d}` : `+${d}`);
 
 quiz('signal', {
-  bg: 'signal', title: 'Signal Station', make: makeSignal,
+  bg: 'signal', title: 'Signal Station', make: makeSignal, look: lookOf,
   assets: (q) => ['pl_signal', 'head_Mona_happy', ...new Set([...q.cells, ...q.gaps.flatMap((g) => g.options)].map((c) => c.n).filter(Boolean))],
   build(q, st, api) {
     st.at ??= 0; st.out ??= []; // which gap, and the wrong cards he already tried

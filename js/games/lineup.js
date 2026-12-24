@@ -3,7 +3,7 @@ import { h, img, svg, markTry, markYes } from '../ui.js';
 import { quiz } from './quiz.js';
 import { play } from '../sound.js';
 import { NAME, cap } from '../names.js';
-import { makeLineup, NUM } from './lineup.gen.js';
+import { makeLineup, lookOf, NUM } from './lineup.gen.js';
 import { t, join, end, zh } from '../i18n.js';
 
 let data = null;
@@ -23,7 +23,7 @@ const isnt = (c, no) => end(cap(the(c)) + (zh() ? '' : ' ') + t(no)); // "The ba
 quiz('lineup', {
   bg: 'green', title: 'Alien Lineup',
   load: async () => { data ||= await (await fetch('./data/lineup.json')).json(); },
-  make: (level, seed, turn, redo) => makeLineup(level, seed, turn, redo, data),
+  make: (level, seed, turn, redo) => makeLineup(level, seed, turn, redo, data), look: lookOf,
   assets: (q) => ['full_Elena_happy', ...q.cards.filter((c) => NAME[c]), ...q.reasons.flatMap((r) => r.icons).filter((i) => /^(it|sp|head)_/.test(i))],
   build(q, st, api) {
     st.out ??= []; st.nice ??= []; st.gone ??= []; // wrong cards, clever cards

@@ -1,4 +1,4 @@
-// The 7 tangram pieces and the 30 pictures of Rocket Repair. No screen code here.
+// The 7 tangram pieces and the 90 pictures of Rocket Repair. No screen code here.
 //
 // One small square is 2 x 2 units, so every corner of every picture sits on whole numbers.
 // A piece lies at { r: turns of 45 degrees, f: flipped, x, y: its middle }.
@@ -129,3 +129,72 @@ export const PICTURES = [
   ['the door', [box(0, 0, 4, 8)]],
   ['the ramp', [[0, 0, 0, 8, 8, 8]]],
 ].map(([name, parts]) => ({ name, parts: parts.map((p) => p.reduce((out, v, i) => { if (i % 2) out.at(-1).push(v); else out.push([v]); return out; }, [])) }));
+
+// ---- 60 more pictures, written as rows of squares in the middle: # full, a b c d half (the right angle is bottom left, bottom right, top left, top right). ----
+const HALF = { '#': box(0, 0, 2, 2), a: [0, 0, 0, 2, 2, 2], b: [2, 0, 2, 2, 0, 2], c: [0, 0, 2, 0, 0, 2], d: [0, 0, 2, 0, 2, 2] };
+const drawn = (rows) => rows.split('/').flatMap((row, y) => [...row].flatMap((k, x) => (HALF[k] ? [[0, 2, 4, 6].filter((i) => i in HALF[k]).map((i) => [HALF[k][i] + 2 * x - row.length, HALF[k][i + 1] + 2 * y])] : [])));
+// From many corners (easy to see where the pieces go) to few.
+PICTURES.push(...[
+  ['the smile', '#..#/a...b/#####'],
+  ['the volcano', 'b##a/b.a/b###a'],
+  ['the hook', '####/#.../#.../##../....'],
+  ['the table', '#####/#.#.#'],
+  ['the bench', '#/#####/#...#'],
+  ['the bed', 'a...b/#####/#...#'],
+  ['the circus tent', 'b.a/b###a/#ab#'],
+  ['the trophy', '#ba#/####/ba'],
+  ['the igloo', '##/b##a/#ba#'],
+  ['the bull', 'a...b/#####/#.#'],
+  ['the sofa', '#..#/####/##..'],
+  ['the snake', '##../##../.###/..#.'],
+  ['the plane', '.ba../b###a/.##../.ba..'],
+  ['the train', '#.../#.##/####'],
+  ['the pine tree', '.ba./b##a/.ba./b##a'],
+  ['the key', '##.../#####/...#.'],
+  ['the crane', '#####/##.../#....'],
+  ['the magnet', '####/##.#/#...'],
+  ['the bat', 'a...b/#####/##'],
+  ['the tall tower', '.ba./.##./.##./.##./.ba.'],
+  ['the stairs', '#.../##../###./##..'],
+  ['the crown', 'a..b/#ab#/####'],
+  ['the cow', 'a..b/####/.##./.dc.'],
+  ['the car', '.b#a/####/#..#'],
+  ['the tulip', 'a#b/###/d#c/.#.'],
+  ['the bowl', '####/d##c/.ba.'],
+  ['the shirt', '####/.##./.##./....'],
+  ['the letter C', '###/##./###'],
+  ['the letter F', '###/##./##./#..'],
+  ['the duck', 'ba.../##..b/d####'],
+  ['the pirate ship', '.b../b##./##../d##c'],
+  ['the two hills', 'ba..ba/######'],
+  ['the moon lander', '.ba./.##./b##a/#..#'],
+  ['the steps', '##../###./.###'],
+  ['the lamp', 'b##a/####/.ba.'],
+  ['the bell', '#/###/b###a'],
+  ['the kitten', 'a..b/####/###'],
+  ['the beetle', 'b#a/#####/d.c'],
+  ['the king’s crown', '#ba#/####/dc'],
+  ['the moth', '#ab#/####/c..d'],
+  ['the tall hat', '##/##/d###c'],
+  ['the big pot', '#...#/d###c/d#c'],
+  ['the steamship', '#/###/d###c'],
+  ['the ferry', '#/d###c/###'],
+  ['the mailbox', 'b#a/##/##/b#a'],
+  ['the bitten toast', '###/###/##.'],
+  ['the parrot', 'ba../##../d#a./.##a/..d.'],
+  ['the funnel', '####/d##c/.#..'],
+  ['the signpost', 'b###/d###/..#.'],
+  ['the moon', 'b#a/##./##./d#c'],
+  ['the umbrella', 'b##a/####/.#..'],
+  ['the space rocket', '.ba./.##./.##./b##a'],
+  ['the big fir tree', '.ba./b##a/b##a/.dc.'],
+  ['the slide', 'ba.../##a../####a'],
+  ['the sailboat', '.ba/.##/###/d#c'],
+  ['the flying saucer', '.b#a./b###a/.d#c.'],
+  ['the gem', 'b###a/d###c'],
+  ['the cupcake', '.ba./####/d##c'],
+  ['the leaf', 'ba../##a./d##a/.d#.'],
+  ['the balloon', 'b##a/d##c/##'],
+].map(([name, rows]) => ({ name, parts: drawn(rows) })));
+// The 3 pictures that belong to a level.
+export const pictureFor = (level, turn) => (turn ? 28 + 2 * level + turn - 1 : level - 1);

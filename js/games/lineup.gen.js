@@ -23,14 +23,14 @@ const OPPOSITE = { even: 'odd', odd: 'even', big: 'small', small: 'big' };
 
 // What the level asks about: [last level, rules]. "n:" are numbers. "+" joins two rules.
 const BANDS = [
-  [2, ['blue', 'red', 'round']],
-  [5, ['blue', 'red', 'round', 'star', 'face']],
-  [8, ['food', 'wear', 'toy', 'animal', 'sky']],
-  [11, ['food', 'wear', 'toy', 'sky', 'planet', 'star']],
-  [14, ['fly', 'light', 'look', 'planet', 'food', 'wear', 'sky']],
-  [17, ['fly', 'light', 'look', 'planet', 'wear', 'food', 'n:even', 'n:odd', 'n:big', 'n:t5']],
+  [2, ['blue', 'red', 'yellow', 'green', 'animal']],
+  [5, ['blue', 'red', 'round', 'star', 'face', 'yellow', 'green', 'pink', 'orange']],
+  [8, ['food', 'wear', 'toy', 'animal', 'sky', 'fruit', 'wheels']],
+  [11, ['food', 'wear', 'toy', 'sky', 'planet', 'star', 'fruit', 'ride', 'animal']],
+  [14, ['fly', 'light', 'look', 'planet', 'sea', 'wear', 'sky', 'ride', 'wheels', 'fruit']],
+  [17, ['fly', 'light', 'look', 'planet', 'wear', 'sea', 'ride', 'wheels', 'toy', 'n:even', 'n:odd', 'n:big', 'n:t5']],
   [20, ['n:even', 'n:odd', 'n:big', 'n:small', 'n:t5', 'n:t3']],
-  [24, ['n:t3', 'n:t4', 'n:t5', 'n:twin', 'n:big', 'planet']],
+  [24, ['n:t3', 'n:t4', 'n:t5', 'n:twin', 'n:big', 'planet', 'sea', 'fly']],
   [27, ['n:t3+even', 'n:t5+big', 'n:big+even', 'n:small+odd', 'n:ten', 'n:t7', 'sky+round']],
   [30, ['n:t3+odd', 'n:t3+big', 'n:t4+small', 'n:t5+odd', 'n:t7+even', 'n:ten+even', 'n:t3+even', 'sky+round', 'n:big+odd']],
 ];
@@ -106,3 +106,5 @@ export function reason(tags, ids) {
   const [a, b] = ids.map((i) => tr(BARE[i])).sort((x, y) => x.length - y.length);
   return { say: tr('All the others are {a} and {b}', { a, b }), icons };
 }
+// What makes two questions the same (the four cards), and what is on them (for fresh.js).
+export const lookOf = (q) => ({ id: q.cards.map(String).sort().join(), things: [...q.cards.map(String), 'rule:' + q.rule.join('+')] });

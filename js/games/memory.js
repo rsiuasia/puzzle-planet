@@ -2,19 +2,21 @@
 import { h, scene, topbar, img, button, speaker, feedback, speech, calm } from '../ui.js';
 import { register, go, bgArt } from '../router.js';
 import { ctx } from '../ctx.js';
-import { finishLevel } from '../store.js';
-import { newSeed } from '../rng.js';
+import { roundOf, dots, solved } from './rounds.js';
+import { pickFresh } from './fresh.js';
+import { buddyLayers } from './buddy.js';
+import { buddyEl } from './buddy.el.js';
 import { autoSay } from '../voice.js';
 import { play } from '../sound.js';
 import { cap } from '../names.js';
 import { shipLayers } from './copycat.gen.js';
-import { makeMemory, memorySpec, cardOf } from './memory.gen.js';
+import { makeMemory, memorySpec, lookOf, cardOf } from './memory.gen.js';
 import { askButton, friendHelps, friendBar } from '../world/friends.js';
 import { t, join, end } from '../i18n.js';
 
 const COLS = { wide: { 6: 3, 8: 4, 10: 5, 12: 4, 14: 5, 15: 5, 16: 6, 18: 6, 20: 7 }, tall: { 6: 2, 8: 2, 10: 4, 12: 3, 14: 4, 15: 3, 16: 4, 18: 4, 20: 4 } };
 const TASK = {
-  same: 'Find the pairs', shadow: 'Match each picture with its shadow', faces: 'Same friend, same face!', ships: 'Match the rockets that are the same', word: 'Match each picture with its word',
+  same: 'Find the pairs', shadow: 'Match each picture with its shadow', faces: 'Same friend, same face!', ships: 'Match the rockets that are the same', word: 'Match each picture with its word', buddies: 'Match the space buddies that are the same', threebuddies: 'Find three space buddies that are the same',
   sum: 'Match each sum with its answer', times: 'Match each sum with its answer', twins: 'Match the sums that make the same number', three: 'Find three of a kind', threefaces: 'Find three faces that are the same', mix: 'Pictures, shadows, words and sums!',
 };
 const INTRO = {
@@ -24,15 +26,16 @@ const INTRO = {
 
 function good(s, level) { // a saved board is used only if every part makes sense
   const { groups, size } = memorySpec(level), n = groups * size, int = (v, max) => Number.isInteger(v) && v >= 0 && v < max;
-  return !!s && int(s.seed, 4294967297) && int(s.turns, 1e6) && Array.isArray(s.order) && s.order.length === n && new Set(s.order).size === n && s.order.every((k) => int(k, n))
+  return !!s && s.v === 2 && int(s.seed, 4294967297) && int(s.turns, 1e6) && Array.isArray(s.order) && s.order.length === n && new Set(s.order).size === n && s.order.every((k) => int(k, n))
     && Array.isArray(s.done) && s.done.every((g) => int(g, groups)) && new Set(s.done).size === s.done.length;
 }
 
 register('memory', ({ level, help }) => {
   const player = ctx.player, key = `memory:${level}`;
   let s = player.puzzles[key];
-  if (!good(s, level)) { const seed = newSeed(); s = player.puzzles[key] = { seed, order: makeMemory(level, seed).order, done: [], turns: 0 }; }
-  const q = makeMemory(level, s.seed), n = q.order.length, save = () => ctx.save();
+  const turn = roundOf(s);
+  if (!good(s, level)) { const { n: seed, q: b } = pickFresh(player, 'memory', (x) => makeMemory(level, x, turn), lookOf, 150); s = player.puzzles[key] = { v: 2, turn, seed, order: b.order, done: [], turns: 0 }; }
+  const q = makeMemory(level, s.seed, turn), n = q.order.length, save = () => ctx.save();
   save();
   ctx.remember('memory', level);
   const group = (k) => Math.floor(k / q.size), task = t(TASK[q.kind]);
@@ -40,9 +43,9 @@ register('memory', ({ level, help }) => {
   const timers = [], later = (ms, f) => { const id = setTimeout(() => { if (!dead) f(); }, ms); timers.push(id); return id; };
 
   // ---- Cards. The card at place i is s.order[i]. ----
-  const face = (c) => (c.ship ? h('span.mship', shipLayers(c.ship).map((x) => img(x))) : c.n ? img(c.n, c.dark ? 'dark' : '') : h(c.num ? 'b.mnum' : 'b.mword', { style: { '--len': c.num ? c.num.length : wordLen(t(c.word)) } }, c.num || t(c.word)));
+  const face = (c) => (c.ship ? h('span.mship', shipLayers(c.ship).map((x) => img(x))) : c.buddy ? buddyEl(c.buddy) : c.n ? img(c.n, c.dark ? 'dark' : '') : h(c.num ? 'b.mnum' : 'b.mword', { style: { '--len': c.num ? c.num.length : wordLen(t(c.word)) } }, c.num || t(c.word)));
   const wordLen = (w) => Math.max(3, ...w.split(' ').map((x) => [...x].reduce((a, ch) => a + (ch > '\u2e80' ? 1.75 : 1), 0)));
-  const says = (c) => (c.num ? c.num : c.word ? t(c.word) : c.dark ? t('a shadow') : c.ship ? t('rocket') : '');
+  const says = (c) => (c.num ? c.num : c.word ? t(c.word) : c.dark ? t('a shadow') : c.ship ? t('rocket') : c.buddy ? t('space buddy') : '');
   const cards = s.order.map((k) => h('button.mcardb', { onclick: () => tap(k) }, h('span.flip', h('span.mback', img('it_star')), h('span.mface', face(cardOf(q, k))))));
   const nodeOf = (k) => cards[made.indexOf(k)], made = s.order.slice();
   const grid = h('div.mgrid', { style: { '--w': COLS.wide[n], '--t': COLS.tall[n], '--wr': Math.ceil(n / COLS.wide[n]), '--tr': Math.ceil(n / COLS.tall[n]) } }, cards);
@@ -103,11 +106,12 @@ register('memory', ({ level, help }) => {
   }
   function win(k) {
     over = true;
-    const used = s.turns, pay = finishLevel(player, 'memory', level);
+    const used = s.turns, next = solved(player, 'memory', level, turn);
+    dotBox.replaceWith(dots(turn, true));
     draw(); grid.classList.add('won'); play('win');
     tell(true, join(found(k), used <= q.goal ? t('Wow! Only {n} turns. What a memory!', { n: used }) : t('You found them all in {n} turns!', { n: used })));
     let gone = false;
-    const on = () => { if (gone || dead) return; gone = true; go('done', { game: 'memory', level, pay }); };
+    const on = () => { if (gone || dead) return; gone = true; next(); };
     later(2600, on);
     later(700, () => el.addEventListener('pointerdown', on, { once: true }));
   }
@@ -144,10 +148,11 @@ register('memory', ({ level, help }) => {
   }
   const hintB = button(t('Hint'), { kind: 'gold', ic: 'hint', cls: 'hintb', onclick: hint });
 
-  const el = scene('mars', 'memory', topbar(ctx, { title: t('Memory Planet'), sub: t('Level {n}', { n: level }), friend: askButton('memory', level, () => over || busy), back: () => { ctx.remember(null); go('levels', { game: 'memory' }); } }),
+  const dotBox = dots(turn);
+  const el = scene('mars', 'memory', topbar(ctx, { title: t('Memory Planet'), sub: [t('Level {n}', { n: level }), dotBox], friend: askButton('memory', level, () => over || busy), back: () => { ctx.remember(null); go('levels', { game: 'memory' }); } }),
     h('div.mbox', grid), h('div.mrow', line, count, hintB));
   quiet(); draw();
-  const pics = new Set(q.groups.flatMap((g) => g.cards).flatMap((c) => (c.ship ? shipLayers(c.ship) : c.n || [])));
+  const pics = new Set(q.groups.flatMap((g) => g.cards).flatMap((c) => (c.ship ? shipLayers(c.ship) : c.buddy ? buddyLayers(c.buddy) : c.n || [])));
   return {
     el, say: help ? '' : task, assets: [bgArt('mars'), 'it_star', 'coin', ...pics], next: [bgArt('moon'), 'full_Hog_happy'],
     shown: () => {

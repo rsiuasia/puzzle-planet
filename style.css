@@ -50,7 +50,7 @@ h1, h2, p { margin: 0; }
 .tall .title { grid-column: 1 / -1; grid-row: 2; }
 .tall .title:empty { display: none; }
 .tall .title h1 { font-size: 2.8rem; } .tall .sub { font-size: 1.6rem; }
-.wide .maze .sub { display: none; }
+.wide .maze .sub .lvl { display: none; }
 .wide .title .fit { max-width: 74rem; padding: 0 .4rem; }
 .top.left .title { text-align: left; }
 .wide .top.left { grid-template-columns: auto 1fr auto; column-gap: 2rem; }
@@ -256,6 +256,7 @@ input::placeholder { color: #7883B4; opacity: 1; }
 
 /* Games with 3 questions */
 .dots { display: flex; justify-content: center; gap: .8rem; padding-top: .8rem; } .dots i { width: 1.6rem; height: 1.6rem; border-radius: 50%; background: rgba(255,255,255,.3); } .dots .past { background: var(--gold); } .dots .now { background: #FFF; outline: .3rem solid var(--gold); }
+.tall :is(.maze, .slide, .memory, .repair) .sub { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; } .tall :is(.maze, .slide, .memory, .repair) .dots { margin-left: 1rem; padding-top: 0 !important; }
 .tall .dots { padding-top: .6rem; } .tall .dots i { width: 1.3rem; height: 1.3rem; }
 .quiz { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .wide .quiz { justify-content: space-evenly; } .tall .quiz { gap: 1.4rem; }
@@ -337,6 +338,7 @@ input::placeholder { color: #7883B4; opacity: 1; }
 .mback, .mface { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 18cqw; transition: transform .16s ease-in, visibility 0s .16s; }
 .mback { background: linear-gradient(#5C8FF4, #3458BE); box-shadow: 0 .6rem 0 #233A8C, 0 .9rem 1.4rem rgba(60,18,20,.35); } .mback::before { content: ''; position: absolute; inset: 7cqw; border: 4cqw solid var(--gold); border-radius: 12cqw; } .mback img { width: 52cqw; height: 52cqw; }
 .mface { transform: perspective(90rem) rotateY(-90deg); visibility: hidden; background: linear-gradient(#FFF, #ECF1FF); box-shadow: 0 .6rem 0 var(--edge), 0 .9rem 1.4rem rgba(60,18,20,.35); color: var(--navy); } .mface > img { width: 84cqw; height: 84cqw; object-fit: contain; } .mface .dark { filter: brightness(0); opacity: .78; }
+.buddy { position: relative; display: block; height: 100%; aspect-ratio: 1; } .buddy img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; } .buddy.flip { transform: scaleX(-1); } .b-tall img:first-child { translate: 0 -4.5%; } .b-wide img:first-child { translate: 0 5.5%; }
 .mship { position: relative; height: 98cqh; aspect-ratio: 420 / 588; } .mship img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .mnum { font-size: min(46cqw, calc(158cqw / var(--len))); font-weight: 700; white-space: nowrap; } .mword { font-size: min(27cqw, calc(142cqw / var(--len))); line-height: 1.1; word-spacing: 100vw; font-weight: 700; text-align: center; }
 :is(.up, .peek .mcardb) .mback { transform: perspective(90rem) rotateY(90deg); visibility: hidden; } :is(.up, .peek .mcardb) .mface { transform: none; visibility: visible; transition: transform .2s .16s ease-out, visibility 0s .16s; }

@@ -5,14 +5,15 @@ import { play } from '../sound.js';
 import { autoSay } from '../voice.js';
 import { mazeDevice } from '../levels.js';
 import { t } from '../i18n.js';
-import { makeCopycat, picturesOf, shipLayers, SQUARE, WIDE } from './copycat.gen.js';
+import { buddyEl } from './buddy.el.js';
+import { makeCopycat, lookOf, picturesOf, shipLayers, SQUARE, WIDE } from './copycat.gen.js';
 
 const COLS = { wide: { 6: 3, 9: 3, 12: 4, 15: 5, 16: 4, 18: 6 }, tall: { 6: 2, 9: 3, 12: 3, 15: 3, 16: 4, 18: 3 } };
 
 quiz('copycat', {
   bg: 'comet', title: 'Copycat Comet',
   make: (level, seed, turn, redo) => makeCopycat(level, seed, turn, redo, mazeDevice()),
-  assets: picturesOf,
+  look: lookOf, assets: picturesOf,
   build(q, st, api) {
     if (st.v !== 2) { for (const k of Object.keys(st)) delete st[k]; st.v = 2; } // taps saved before the harder puzzles do not fit any more
     st.out ??= []; st.got ??= []; st.hint ??= 0;
@@ -24,7 +25,7 @@ quiz('copycat', {
       const [x, y, w] = SQUARE[q.of]?.[c.p] || [0.5, 0.5, 1], [X, Y, W] = WIDE[q.of]?.[c.p] || [0.5, 0.5, 1], k = c.k || 1;
       return { '--x': x, '--y': y, '--s': w * k, '--wx': X, '--wy': Y, '--ws': W * k };
     };
-    const thing = (c) => (c.ship ? h('span.cship', shipLayers(c.ship).map((n) => img(n)))
+    const thing = (c) => (c.ship ? h('span.cship', shipLayers(c.ship).map((n) => img(n))) : c.buddy ? buddyEl(c.buddy, c.flip)
       : h('span.cthing', { style: { ...spot(c), transform: `${c.deg ? `rotate(${c.deg}deg)` : ''}${c.flip ? ' scaleX(-1)' : ''}` || 'none' } }, img(c.n)));
     const picture = (o, i) => h('span.cpic', { style: { transform: `translate(${q.nudge[i][0]}%, ${q.nudge[i][1]}%) rotate(${q.spin[i]}deg)` } }, (o || q).card.map(thing));
     // Hint 1 dims half of the wrong cards. Hint 2 leaves two wrong cards.

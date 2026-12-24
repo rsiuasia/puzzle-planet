@@ -10,6 +10,12 @@ export const ITEMS = {
   it_helmet: 'Helmet', it_boots: 'Moon boots', it_glove: 'Gloves', it_backpack: 'Backpack', it_tank: 'Air tank', it_goggles: 'Goggles', it_watch: 'Watch',
   it_torch: 'Flashlight', it_wrench: 'Wrench', it_map: 'Star map', it_telescope: 'Telescope', it_radio: 'Radio', it_battery: 'Battery', it_compass: 'Compass', it_lantern: 'Lantern',
   it_toyrover: 'Toy rover', it_plush: 'Alien toy', it_ball: 'Ball', it_rock: 'Moon rock', it_crystal: 'Crystal', it_flag: 'Flag', it_camera: 'Camera',
+  it_apple: 'Apple', it_banana: 'Banana', it_donut: 'Donut', it_cupcake: 'Cupcake', it_burger: 'Burger', it_hotdog: 'Hot dog', it_popcorn: 'Popcorn', it_milk: 'Milk', it_melon: 'Watermelon',
+  it_cake: 'Cake', it_carrot: 'Carrot', it_grapes: 'Grapes', it_robot: 'Robot', it_blocks: 'Blocks', it_teddy: 'Teddy bear', it_kite: 'Kite', it_drum: 'Drum', it_dice: 'Dice',
+  it_top: 'Spinning top', it_guitar: 'Guitar', it_trumpet: 'Trumpet', it_skate: 'Skateboard', it_puzzle: 'Puzzle', it_cap: 'Cap', it_crown: 'Crown', it_scarf: 'Scarf', it_shoe: 'Shoe',
+  it_sock: 'Sock', it_hat: 'Sun hat', it_shades: 'Sunglasses', it_umbrella: 'Umbrella', it_lamp: 'Lamp', it_candle: 'Candle', it_bulb: 'Light bulb', it_loupe: 'Magnifier',
+  it_binoc: 'Binoculars', it_book: 'Book', it_pencil: 'Pencil', it_clock: 'Alarm clock', it_mug: 'Cup', it_bucket: 'Bucket', it_hammer: 'Hammer', it_scissors: 'Scissors',
+  it_palette: 'Paint box', it_tent: 'Tent', it_magnet: 'Magnet', it_brush: 'Toothbrush', it_bell: 'Bell', it_cactus: 'Cactus', it_flower: 'Flower', it_gift: 'Present', it_bike: 'Bicycle',
 };
 export const CASH = [50, 20, 10, 5, 1];
 
@@ -72,6 +78,8 @@ export function makeShop(level, seed, turn, redo = 0) {
   throw new Error(`no budget: level ${level} seed ${seed}`);
 }
 
+// What makes two questions the same (the numbers), and what is for sale (for fresh.js).
+export const lookOf = (q) => ({ id: [q.kind, q.pay || q.money || 0, ...q.items.map((x) => `${x.price}x${x.many}`).sort()].join(), things: q.items.map((x) => x.n) });
 export const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 export const nameOf = (x) => t(ITEMS[x.n]);
 // The sum in signs, for example "$24 + $38".

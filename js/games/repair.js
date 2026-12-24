@@ -2,11 +2,12 @@
 import { h, scene, topbar, icon, button, speaker, feedback, speech, calm } from '../ui.js';
 import { register, go, bgArt, wide } from '../router.js';
 import { ctx } from '../ctx.js';
-import { finishLevel } from '../store.js';
+import { roundOf, dots, solved } from './rounds.js';
+import { seenBefore, remember } from './fresh.js';
 import { newSeed } from '../rng.js';
 import { autoSay } from '../voice.js';
 import { play } from '../sound.js';
-import { PIECES, PICTURES, TURNS, lines } from './tangram.js';
+import { PIECES, PICTURES, TURNS, lines, pictureFor } from './tangram.js';
 import { makeRepair, repairSpec, polyOf, snap, flip, nextStep, sameTurn } from './repair.gen.js';
 import { askButton, friendHelps, friendBar } from '../world/friends.js';
 import { t, join } from '../i18n.js';
@@ -32,12 +33,13 @@ const pts = (p) => p.map(([x, y]) => `${x.toFixed(3)},${y.toFixed(3)}`).join(' '
 register('repair', ({ level, help }) => {
   const player = ctx.player, key = `repair:${level}`;
   let g = player.puzzles[key];
+  const turn = roundOf(g);
   if (!good(g)) {
-    const again = player.levels.repair?.[level], seed = newSeed();
-    let picture = level - 1; // the first time every level has its own picture, later any picture
-    if (again) do picture = Math.floor(Math.random() * PICTURES.length); while (picture === player.seen['repair:last']);
-    g = player.puzzles[key] = { seed, picture, pieces: makeRepair(level, seed, picture).start, last: [] };
-    player.seen['repair:last'] = picture;
+    // Every level has its own 3 pictures. Later he gets ones he has not had, and when he had them all, the oldest one.
+    const seed = newSeed(), own = pictureFor(level, turn), when = PICTURES.map((x) => seenBefore(player, 'repair', x.name)), old = Math.min(...when), rest = when.flatMap((w, i) => (w === old ? [i] : []));
+    const picture = when[own] < 0 && !player.levels.repair?.[level] ? own : rest[Math.floor(Math.random() * rest.length)];
+    g = player.puzzles[key] = { turn, seed, picture, pieces: makeRepair(level, seed, picture).start, last: [] };
+    remember(player, 'repair', PICTURES[picture].name);
   }
   const q = makeRepair(level, g.seed, g.picture), pieces = g.pieces, spec = repairSpec(level), save = () => ctx.save();
   save(); ctx.remember('repair', level);
@@ -194,15 +196,17 @@ register('repair', ({ level, help }) => {
 
   function win() {
     over = true; picked = -1;
-    const pay = finishLevel(player, 'repair', level);
+    const next = solved(player, 'repair', level, turn);
+    dotBox.replaceWith(dots(turn, true));
     drawAll(); layer.classList.add('fixedup'); play('win');
     tell(true, join(t('Yes!'), t('You fixed {thing}!', { thing: t(q.name) })));
     let gone = false;
-    const on = () => { if (gone || dead) return; gone = true; go('done', { game: 'repair', level, pay }); };
+    const on = () => { if (gone || dead) return; gone = true; next(); };
     later(2400, on); later(700, () => el.addEventListener('pointerdown', on, { once: true }));
   }
 
-  const el = scene('dock', 'repair', topbar(ctx, { title: t('Rocket Repair'), sub: t('Level {n}', { n: level }), friend: askButton('repair', level, () => over || !!drag), back: () => { ctx.remember(null); go('levels', { game: 'repair' }); } }),
+  const dotBox = dots(turn);
+  const el = scene('dock', 'repair', topbar(ctx, { title: t('Rocket Repair'), sub: [t('Level {n}', { n: level }), dotBox], friend: askButton('repair', level, () => over || !!drag), back: () => { ctx.remember(null); go('levels', { game: 'repair' }); } }),
     h('div.rplay', board, h('div.rside', h('div.bask', line, hintB), tray, h('div.sbtns', turnB, flipB))));
   el.append(layer);
   el.addEventListener('pointermove', move); el.addEventListener('pointerup', drop); el.addEventListener('pointercancel', drop);

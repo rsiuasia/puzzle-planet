@@ -29,6 +29,17 @@ Add it to `data/friends.json`. Every text is a pair: English, then traditional C
 A story has 3 questions (`kind: true` for the kind ones) and 4 ways to help (`ok: true` for the ones that help). `back` is what the friend says later when helping in return, and `talk` is the question for grown-ups.
 The small pictures are in `js/world/friends.art.js`, or use the name of a picture in `art/`. Then follow the steps above.
 
+## Levels and questions
+
+A level is 3 puzzles. The game keeps a list of the questions each player has had (`js/games/fresh.js`), so a question does not come back.
+`node tools/validate.mjs fresh` plays all 30 levels of every game and fails if a question comes twice.
+
+## More pictures for the question games
+
+The newer things are drawn by code in `tools/art3d/objects.js`; `render.mjs` explains how to make them again.
+Put a new 256 x 256 `.webp` in `art/`, give it a name in `js/names.js` and `js/i18n.zh.js`, and tags in `data/lineup.json`.
+Then add it to the lists at the top of the game files in `js/games/` and follow the steps above.
+
 ## Where things are
 
 | Folder | What is in it |

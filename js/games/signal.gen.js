@@ -7,8 +7,10 @@ import { rng } from '../rng.js';
 import { NAME, cap } from '../names.js';
 import { t as tr, join, list, end } from '../i18n.js';
 
-const PICS = ['it_airplane', 'it_ball', 'it_balloon', 'it_camera', 'it_cheese', 'it_compass', 'it_cone', 'it_cookie', 'it_crystal', 'it_flag', 'it_helmet', 'it_jelly', 'it_juice', 'it_lantern', 'it_pizza', 'it_planet', 'it_pop', 'it_radio', 'it_rocket', 'it_sailboat', 'it_star', 'it_toyrover', 'it_watch', 'it_wrench'];
-const POINTY = ['it_rocket', 'it_cone', 'it_pizza', 'it_crystal', 'it_pop', 'it_flag', 'it_juice']; // easy to see which way they point
+const PICS = ['it_airplane', 'it_ball', 'it_balloon', 'it_camera', 'it_cheese', 'it_compass', 'it_cone', 'it_cookie', 'it_crystal', 'it_flag', 'it_helmet', 'it_jelly', 'it_juice', 'it_lantern', 'it_pizza', 'it_planet', 'it_pop', 'it_radio', 'it_rocket', 'it_sailboat', 'it_star', 'it_toyrover', 'it_watch', 'it_wrench',
+  ...['it_apple', 'it_banana', 'it_carrot', 'it_melon', 'it_berry', 'it_grapes', 'it_orange', 'it_lemon', 'it_pear', 'it_cherry', 'it_donut', 'it_cake', 'it_cupcake', 'it_burger', 'it_egg', 'it_broccoli', 'it_corn', 'it_popcorn', 'it_milk', 'it_fish', 'it_turtle', 'it_bee', 'it_ladybug', 'it_butterfly', 'it_snail', 'it_frog', 'it_duck', 'it_penguin', 'it_whale', 'it_octopus', 'it_crab', 'it_pig', 'it_bird', 'it_dino', 'it_owl', 'it_car', 'it_bus', 'it_train', 'it_ufo', 'it_heli', 'it_sub', 'it_tractor', 'it_truck', 'it_bike', 'it_robot', 'it_blocks', 'it_teddy', 'it_kite', 'it_drum', 'it_dice', 'it_top', 'it_puzzle', 'it_guitar', 'it_cap', 'it_crown', 'it_scarf', 'it_shoe', 'it_sock', 'it_hat', 'it_umbrella', 'it_lamp', 'it_candle', 'it_bulb', 'it_signal', 'it_loupe', 'it_binoc', 'it_sun', 'it_crescent', 'it_cloud', 'it_comet', 'it_earth', 'it_key', 'it_bell', 'it_book', 'it_pencil', 'it_clock', 'it_mug', 'it_gift', 'it_bucket', 'it_hammer', 'it_palette', 'it_anchor', 'it_heart', 'it_tree', 'it_flower', 'it_cactus', 'it_mushroom', 'it_snowman', 'it_tent', 'it_trophy', 'it_phone', 'it_magnet']];
+const POINTY = ['it_rocket', 'it_cone', 'it_pizza', 'it_crystal', 'it_pop', 'it_flag', 'it_juice',
+  ...['it_carrot', 'it_cupcake', 'it_bulb', 'it_trophy', 'it_umbrella', 'it_candle', 'it_cactus', 'it_tree', 'it_penguin', 'it_guitar', 'it_bell', 'it_lamp', 'it_snowman', 'it_robot', 'it_flower', 'it_anchor', 'it_mushroom', 'it_crown', 'it_owl', 'it_popcorn', 'it_corn', 'it_berry', 'it_milk']]; // easy to see which way they point
 const SIX = [0, 1, 2, 3, 4, 5];
 const TURN = ['', 'quarter turn', 'half turn', 'quarter turn back'];
 
@@ -129,15 +131,15 @@ function pictures(level, R) {
 }
 
 function triangles(level, R) {
-  const T = (r, s = 2, c = 0) => ({ n: 'tri', s, r: ((r % 4) + 4) % 4, c });
-  const base = { others: ['tri'] };
+  const shape = R.pick(['tri', 'sh_arrow', 'sh_drop', 'sh_dart', 'sh_house', 'sh_key']), T = (r, s = 2, c = 0) => ({ n: shape, s, r: ((r % 4) + 4) % 4, c });
+  const base = { others: [shape] };
   if (level <= 5) {
     const [x, y, z] = R.shuffle([0, 1, 2, 3]), set = [x, y, z], pat = beat[R.pick([['AB'], ['AB', 'ABB'], ['ABB', 'AAB'], ['AAB', 'ABC'], ['ABC']][level - 1])];
     const way = ['up', 'right', 'down', 'left'];
     return { ...base, cells: SIX.map((i) => T(set[at(pat, i)])), group: pat.length, yes: end(cap(list(pat.map((k) => tr(way[set[k]]))))), hint: tr('Look at the groups of {n}. Where does the point go?', { n: pat.length }), hint2: tr('It points {what}, again and again.', { what: list(pat.map((k) => tr(way[set[k]]))) }) };
   }
   const r0 = R.int(4), t = R.pick([1, 3]);
-  if (level <= 10) return { ...base, cells: SIX.map((i) => T(r0 + t * i)), turn: true, yes: spin(t), hint: tr('The triangle turns. Follow the red dot.'), hint2: tr('It makes a {turn} each time.', { turn: tr(TURN[t]) }) };
+  if (level <= 10) return { ...base, cells: SIX.map((i) => T(r0 + t * i)), turn: true, yes: spin(t), hint: tr('It turns. Follow the red dot.'), hint2: tr('It makes a {turn} each time.', { turn: tr(TURN[t]) }) };
   if (level <= 15) {
     const s = R.pick([[0, 2], [2, 0], [0, 1, 2], [2, 1, 0]]);
     return { ...base, cells: SIX.map((i) => T(r0 + t * i, at(s, i))), group: s.length, yes: join(spin(t), and(list(s.map((k) => tr(SIZE[k]))))), hint: tr('Two things change. Follow the red dot. Then look at the size.'), hint2: tr('It makes a {turn}. The sizes go {what}.', { turn: tr(TURN[t]), what: list(s.map((k) => tr(SIZE[k]))) }) };
@@ -207,3 +209,5 @@ export function makeSignal(level, seed, turn, redo = 0) {
   }
   throw new Error(`no signal puzzle: level ${level} seed ${seed} turn ${turn}`);
 }
+// What makes two questions the same, and what is in the row (for fresh.js). The rule counts too, so the same rule does not come back at once.
+export const lookOf = (q) => ({ id: JSON.stringify(q.cells), things: q.kind === 'num' ? ['rule:' + q.yes, ...q.cells.slice(0, 2).map(String)] : [...new Set(q.cells.map((c) => c.n)), 'rule:' + q.kind + (q.group || '') + q.cells.map((c) => c.s + '' + c.r + c.c)] });

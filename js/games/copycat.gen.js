@@ -1,13 +1,15 @@
 // Copycat Comet puzzles. No screen code here.
 //
 // A question: n cards that all show `card`, except odd [{ at, card, where, yes }] (one, two or three of them).
-// A card is a list of things { n picture, p place, k smaller, flip, deg } on `of` places (1: one big picture) or { ship: { engine, wings, body, cock, boost } }.
+// A card is a list of things { n picture, p place, k smaller, flip, deg } on `of` places (1: one big picture) or { ship: { engine, wings, body, cock, boost } } or { buddy }.
 // spin [deg] turns every whole card, nudge [[x, y]] moves it a little. order: which wrong cards a hint takes away first.
 //
 // Four kinds: 'scene' many things on one card, 'ship' a rocket built from parts, 'spin' everything is turned and one is mirrored, 'pic' faces drawn with one small change.
 import { rng } from '../rng.js';
 import { NAME } from '../names.js';
 import { t } from '../i18n.js';
+import { makeBuddy, marksFor, buddyLayers, EYES, TOP } from './buddy.js';
+
 
 // ---- Faces drawn in pairs, from a big change to a tiny one ----
 const PAIRS = [
@@ -35,11 +37,14 @@ const SHIP_WORDS = {
 };
 
 // ---- Things for scenes ----
-const FLIP = ['it_airplane', 'it_cheese', 'it_flag', 'it_juice', 'it_radio', 'it_telescope', 'it_torch', 'it_toyrover', 'it_wrench', 'it_noodle', 'rover']; // easy to tell from their mirror image
-const LEAN = ['it_airplane', 'it_flag', 'it_juice', 'it_radio', 'it_toyrover', 'it_rocket', 'it_cone', 'it_backpack', 'it_battery', 'it_lantern', 'it_sailboat', 'it_plush', 'it_camera', 'rover'];
+const FLIP = ['it_airplane', 'it_cheese', 'it_flag', 'it_juice', 'it_radio', 'it_telescope', 'it_torch', 'it_toyrover', 'it_wrench', 'it_noodle', 'rover',
+  ...['it_apple', 'it_banana', 'it_lemon', 'it_pear', 'it_fish', 'it_turtle', 'it_bee', 'it_ladybug', 'it_snail', 'it_duck', 'it_whale', 'it_bird', 'it_dino', 'it_car', 'it_bus', 'it_train', 'it_heli', 'it_sub', 'it_tractor', 'it_truck', 'it_cap', 'it_shoe', 'it_sock', 'it_hammer', 'it_key', 'it_candle', 'it_comet', 'it_crescent', 'it_mug', 'it_book', 'it_loupe', 'it_pencil', 'it_trumpet', 'it_brush', 'it_milk', 'it_grapes', 'it_shades']]; // easy to tell from their mirror image
+const LEAN = ['it_airplane', 'it_flag', 'it_juice', 'it_radio', 'it_toyrover', 'it_rocket', 'it_cone', 'it_backpack', 'it_battery', 'it_lantern', 'it_sailboat', 'it_plush', 'it_camera', 'rover',
+  ...['it_carrot', 'it_cupcake', 'it_burger', 'it_broccoli', 'it_corn', 'it_popcorn', 'it_milk', 'it_frog', 'it_duck', 'it_penguin', 'it_owl', 'it_pig', 'it_car', 'it_bus', 'it_train', 'it_tractor', 'it_truck', 'it_robot', 'it_teddy', 'it_drum', 'it_top', 'it_guitar', 'it_crown', 'it_lamp', 'it_candle', 'it_bulb', 'it_signal', 'it_bell', 'it_clock', 'it_mug', 'it_gift', 'it_bucket', 'it_tree', 'it_flower', 'it_cactus', 'it_mushroom', 'it_snowman', 'it_trophy', 'it_phone', 'it_umbrella']];
 const LIKE = [['it_cone', 'it_pop'], ['it_camera', 'it_radio'], ['it_compass', 'it_watch'], ['it_cookie', 'it_pizza'], ['it_tank', 'it_battery'], ['it_ball', 'it_planet'], ['sp_moon', 'sp_mars'],
-  ['av_helmet_red', 'av_helmet_pink'], ['av_helmet_teal', 'av_helmet_blue'], ['av_helmet_teal', 'av_helmet_green'], ['it_lantern', 'it_tank'], ['sp_jupiter', 'sp_mars'], ['it_plush', 'it_jelly']];
-const THINGS = [...new Set([...FLIP, ...LEAN, ...LIKE.flat(), 'it_crystal', 'it_boots', 'it_helmet', 'it_balloon', 'it_star', 'it_goggles', 'it_map', 'sp_saturn', 'sp_neptune'])];
+  ['av_helmet_red', 'av_helmet_pink'], ['av_helmet_teal', 'av_helmet_blue'], ['av_helmet_teal', 'av_helmet_green'], ['it_lantern', 'it_tank'], ['sp_jupiter', 'sp_mars'], ['it_plush', 'it_jelly'],
+  ['it_lemon', 'it_pear'], ['it_apple', 'it_orange'], ['it_donut', 'it_cookie'], ['it_cake', 'it_cupcake'], ['it_burger', 'it_hotdog'], ['it_corn', 'it_carrot'], ['it_bee', 'it_ladybug'], ['it_whale', 'it_fish'], ['it_penguin', 'it_owl'], ['it_car', 'it_truck'], ['it_bus', 'it_truck'], ['it_train', 'it_tractor'], ['it_cap', 'it_hat'], ['it_shoe', 'it_sock'], ['it_bell', 'it_trophy'], ['it_sun', 'it_flower'], ['it_crescent', 'it_comet'], ['it_earth', 'it_ball'], ['it_book', 'it_phone'], ['it_key', 'it_hammer'], ['it_candle', 'it_lamp'], ['it_berry', 'it_melon'], ['it_grapes', 'it_berry'], ['it_robot', 'it_toyrover'], ['it_milk', 'it_juice'], ['it_popcorn', 'it_juice'], ['it_mug', 'it_bucket'], ['it_broccoli', 'it_tree'], ['it_cactus', 'it_flower'], ['it_frog', 'it_dino'], ['it_turtle', 'it_snail'], ['it_crab', 'it_octopus'], ['it_ufo', 'it_satellite'], ['it_kite', 'it_umbrella'], ['it_drum', 'it_top'], ['it_dice', 'it_blocks'], ['it_shades', 'it_goggles'], ['it_binoc', 'it_loupe'], ['it_heart', 'it_apple'], ['it_cherry', 'it_apple'], ['it_teddy', 'it_pig'], ['it_banana', 'it_lemon'], ['it_clock', 'it_compass'], ['it_bulb', 'it_lantern'], ['it_guitar', 'it_trumpet'], ['it_duck', 'it_bird'], ['it_scarf', 'it_sock'], ['it_gift', 'it_blocks'], ['it_bike', 'it_skate'], ['it_heli', 'it_airplane'], ['it_sub', 'it_sailboat'], ['it_snowman', 'it_penguin']];
+const THINGS = [...new Set([...FLIP, ...LEAN, ...LIKE.flat(), ...['it_egg', 'it_butterfly', 'it_puzzle', 'it_crown', 'it_signal', 'it_cloud', 'it_pencil', 'it_scissors', 'it_palette', 'it_anchor', 'it_mushroom', 'it_tent', 'it_magnet', 'it_brush'], 'it_crystal', 'it_boots', 'it_helmet', 'it_balloon', 'it_star', 'it_goggles', 'it_map', 'sp_saturn', 'sp_neptune'])];
 const FRIENDS = ['Zoe', 'Elena', 'Hazel', 'Mona', 'Ryan', 'Isaac', 'Pluto'];
 // Places [x, y, size] for 3, 4, 5 and 6 things. SQUARE is for square cards, WIDE for wide ones (size is a part of the height).
 export const SQUARE = {
@@ -55,7 +60,8 @@ export const WIDE = {
   6: [[0.17, 0.26, 0.5], [0.5, 0.26, 0.5], [0.83, 0.26, 0.5], [0.17, 0.75, 0.5], [0.5, 0.75, 0.5], [0.83, 0.75, 0.5]],
 };
 // Raised arms, tails and wheels: turned as you like, these never look like their mirror image.
-const SPIN = ['full_Elena_happy', 'full_Zoe_happy', 'full_Hazel_happy', 'full_Ryan_happy', 'full_Mona_happy', 'full_Pluto_happy', 'full_Isaac_happy', 'rover', 'rover_broken', 'it_airplane', 'it_toyrover', 'house', 'it_flag', 'site_launch', 'site_nile'];
+const SPIN = ['full_Elena_happy', 'full_Zoe_happy', 'full_Hazel_happy', 'full_Ryan_happy', 'full_Mona_happy', 'full_Pluto_happy', 'full_Isaac_happy', 'rover', 'rover_broken', 'it_airplane', 'it_toyrover', 'house', 'it_flag', 'site_launch', 'site_nile',
+  ...['it_fish', 'it_turtle', 'it_bee', 'it_ladybug', 'it_snail', 'it_duck', 'it_whale', 'it_bird', 'it_dino', 'it_car', 'it_train', 'it_heli', 'it_sub', 'it_tractor', 'it_truck', 'it_cap', 'it_shoe', 'it_sock', 'it_hammer', 'it_key', 'it_candle', 'it_palette', 'it_crescent', 'it_bike']];
 
 export const manyOf = (level) => (level < 14 ? 1 : level < 24 ? 2 : 3);
 export function gridOf(level, device, kind) {
@@ -72,7 +78,26 @@ export const kindsOf = (level, seed) => { // three different kinds in every leve
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
+// One small change to a space buddy. The hints name the part.
+const BUDDY_WORDS = {
+  top: ['Look at the top of the head!', 'Yes! This one has something else on its head.'], eyes: ['Look at the eyes!', 'Yes! This one has different eyes.'],
+  mouth: ['Look at the mouth!', 'Yes! This one has a different mouth.'], mark: ['Look for a small thing on the face!', 'Yes! This one has something else on its face.'],
+};
+function buddies(level, R, many, device) {
+  const base = makeBuddy(R), tiny = level > 7, teeth = ['open', 'left', 'right', 'one', 'two'];
+  if (tiny && !teeth.includes(base.mouth)) base.mouth = R.pick(teeth);
+  const other = (list, v) => R.pick(list.filter((x) => x !== v));
+  const change = {
+    top: () => other(TOP, base.top), eyes: () => other(EYES, base.eyes), mouth: () => other(tiny ? teeth : ['smile', 'o', 'open'], base.mouth),
+    mark: () => (tiny && base.mark !== 'none' ? 'none' : other(marksFor(base.color).filter((m) => device !== 'phone' || m !== 'freckles'), base.mark)),
+  };
+  if (device === 'phone' && base.mark === 'freckles') base.mark = 'none';
+  const parts = many > 1 ? R.shuffle(['mouth', 'mark', R.pick(['eyes', 'top'])]) : [R.pick(level < 4 ? ['top', 'eyes'] : level < 8 ? ['eyes', 'mouth', 'mark'] : ['mouth', 'mark'])];
+  return { card: [{ buddy: base }], odd: parts.slice(0, many).map((k) => ({ card: [{ buddy: { ...base, [k]: change[k]() } }], where: t(BUDDY_WORDS[k][0]), yes: t(BUDDY_WORDS[k][1]) })) };
+}
+
 function pics(level, R, many, device) {
+  if (R.int(5)) return buddies(level, R, many, device); // now and then the cat or the alien
   const pairs = device === 'phone' ? PAIRS.slice(0, 7) : PAIRS; // the last two are too tiny on a phone
   const lo = Math.min(5, Math.floor(level / 3)), first = R.pick(pairs.slice(lo, lo + 4).filter((p) => many === 1 || p[0] === 'cc_alien')); // the cat has too few small changes
   const rest = R.shuffle(pairs.filter((p) => p[0] === first[0] && p !== first)).sort((a, b) => (PAIRS.indexOf(b) >= lo) - (PAIRS.indexOf(a) >= lo));
@@ -96,7 +121,8 @@ function ships(level, R, many, device) {
 }
 
 function spins(level, R, many) {
-  const n = R.pick(SPIN), one = (flip) => [{ n, ...(flip && { flip }) }];
+  // A picture, or a space buddy that winks with one eye and has spots on one side.
+  const what = level > 3 && R.int(2) ? { buddy: { ...makeBuddy(R), eyes: 'wink', mark: 'spots', mouth: R.pick(['left', 'right']) } } : { n: R.pick(SPIN) }, one = (flip) => [{ ...what, ...(flip && { flip }) }];
   return { card: one(false), wide: level < 7 ? 50 : level < 13 ? 100 : 180, odd: Array.from({ length: many }, () => ({ card: one(true), where: t('Turn each one in your head. One is a mirror picture!'), yes: t('Yes! This one is the mirror picture.') })) };
 }
 
@@ -160,5 +186,12 @@ export function makeCopycat(level, seed, turn, redo, device) {
   }
   throw new Error(`no copycat puzzle: level ${level} seed ${seed} turn ${turn}`);
 }
-export const picturesOf = (q) => [...new Set([q.card, ...q.odd.map((o) => o.card)].flat().flatMap((c) => (c.ship ? shipLayers(c.ship) : c.n)))];
+export const picturesOf = (q) => [...new Set([q.card, ...q.odd.map((o) => o.card)].flat().flatMap((c) => (c.ship ? shipLayers(c.ship) : c.buddy ? buddyLayers(c.buddy) : c.n)))];
+// What makes two questions the same, and what is on the cards (for fresh.js).
+export const lookOf = (q) => {
+  const c = q.card, names = c.map((x) => x.n).filter(Boolean), { ship, buddy } = c[0];
+  if (ship) return { id: 'ship' + JSON.stringify([ship, q.odd.map((o) => o.card)]), things: Object.entries(ship).map(([k, v]) => k + v) };
+  if (buddy) return { id: q.kind + JSON.stringify(buddy), things: ['shape', 'color', 'eyes', 'top'].map((k) => `${k}:${buddy[k]}`) };
+  return { id: q.kind + names.slice().sort() + (q.kind === 'pic' ? q.odd.map((o) => o.card[0].n) : ''), things: names };
+};
 export const shipLayers = (s) => [`rp_engine_${s.engine}_fire`, `rp_wings_${s.wings}`, `rp_body_${s.body}`, `rp_cock_${s.cock}`, ...(s.boost > 1 ? [`rp_boost_${s.boost}_fire`] : [])];

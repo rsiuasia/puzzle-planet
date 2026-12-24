@@ -38,6 +38,7 @@ export function tidyPlayer(raw) {
   }
   const rocket = obj(p.rocket), part = (k) => Math.round(num(rocket[k], 1, 5, 1));
   const days = (o) => Object.fromEntries(Object.entries(obj(o)).filter(([k, d]) => /^\w+$/.test(k) && /^\d{4}-\d\d-\d\d$/.test(d)));
+  const words = (a, n) => (Array.isArray(a) ? a.filter((x) => typeof x === 'string' && x.length < 40).slice(-n) : []);
   const whole = (v, hi) => Math.floor(num(v, 0, hi, 0)), h = obj(p.help), day = (d) => /^\d{4}-\d\d-\d\d$/.test(d);
   return {
     ...p,
@@ -50,6 +51,7 @@ export function tidyPlayer(raw) {
     puzzles: obj(p.puzzles),
     rocket: { engine: part('engine'), boost: part('boost'), body: part('body'), wings: part('wings'), cock: part('cock'), goal: text(rocket.goal, 10, 'engine') },
     seen: obj(p.seen),
+    fresh: Object.fromEntries(Object.entries(obj(p.fresh)).map(([g, l]) => [g, { q: words(obj(l).q, 600), t: words(obj(l).t, 70) }])), // questions and pictures he had, see js/games/fresh.js
     bank: tidyVault(p.bank), // coins in the Space Bank, or null
     visits: days(p.visits), // country: day of the first visit
     stamps: days(p.stamps), // place: day he answered its question
