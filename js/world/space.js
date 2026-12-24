@@ -6,9 +6,9 @@ import { play } from '../sound.js';
 import { say, autoSay } from '../voice.js';
 import { TRIPS, tripOf, nextTrip, powerOf, The } from './rocket.data.js';
 import { track } from './hangar.js';
+import { today } from './bank.data.js';
 import { t as tr, join } from '../i18n.js';
 
-const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const stamp = (t, date) => h('div.stamp', { 'aria-label': tr('Stamp: {place}, {date}', { place: tr(t.label), date }) },
   svg('<circle cx="60" cy="60" r="55" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="5 4"/>', 120, '0 0 120 120'),
   h('b', tr(t.label)), h('small', date.replaceAll('-', '.')));

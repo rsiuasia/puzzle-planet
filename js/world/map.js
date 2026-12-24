@@ -1,11 +1,12 @@
 // The star map, the level page and "You did it".
-import { h, scene, topbar, img, svg, icon, rocket, button, soon, calm, art } from '../ui.js';
+import { h, scene, topbar, img, svg, icon, rocket, button, soon, speech, calm, art } from '../ui.js';
 import { register, go, bgArt } from '../router.js';
 import { ctx } from '../ctx.js';
 import { GAMES, gameOf } from '../levels.js';
 import { doneCount, isDone, openLevels, canPlay, PART_COST } from '../store.js';
 import { play } from '../sound.js';
 import { PARTS } from './rocket.data.js';
+import { bankOpen, bankShut } from './bank.js';
 import { t, join } from '../i18n.js';
 
 const passport = () => svg('<rect x="3" y="2" width="42" height="54" rx="7" fill="#D94A37"/><circle cx="24" cy="24" r="12" fill="none" stroke="#FFE08A" stroke-width="3.5"/><path d="M12 24h24M24 12q-8 12 0 24M24 12q8 12 0 24" fill="none" stroke="#FFE08A" stroke-width="2.5"/><path d="M14 46h20" stroke="#FFE08A" stroke-width="4"/>', 48, '0 0 48 58', 'dockpic');
@@ -18,15 +19,20 @@ register('map', () => {
   const dock = (label, pic, to) => h('button.dockb', { onclick: () => { play('tap'); to ? go(to) : soon(label); } }, pic, label);
   const el = scene('space', 'map', topbar(ctx, { title, back: () => ctx.exit() }),
     h('div.sky', h('div.skybox', GAMES.map(planet), h('button.myrocket', { 'aria-label': t('My rocket'), onclick: () => { play('tap'); go('hangar'); } }, rocket(p)))),
-    h('nav.card.dock', dock(t('Friends'), h('span.duo', img('head_Zoe_happy'), img('head_Isaac_happy'))), dock(t('My rocket'), rocket(p), 'hangar'), dock(t('Passport'), passport(), 'space'), dock(t('Space Bank'), bank())));
+    h('nav.card.dock', dock(t('Friends'), h('span.duo', img('head_Zoe_happy'), img('head_Isaac_happy'))), dock(t('My rocket'), rocket(p), 'hangar'), dock(t('Passport'), passport(), 'space'), h('button.dockb', { onclick: () => { play('tap'); bankOpen(p) ? go('bank') : bankShut(); } }, bank(), t('Space Bank'))));
   return {
     el, say: title,
     assets: [bgArt('space'), 'coin', ...GAMES.map((g) => 'pl_' + g.id), 'head_Zoe_happy', 'head_Isaac_happy', `rp_engine_${p.rocket.engine}_fire`, `rp_wings_${p.rocket.wings}`, `rp_body_${p.rocket.body}`, `rp_cock_${p.rocket.cock}`],
     next: [bgArt('maze'), bgArt('ice')],
+    shown: () => { // the first time after the Moon landing
+      if (!bankOpen(p) || p.seen.bank) return;
+      p.seen.bank = 1; ctx.save();
+      speech('full_Hog_happy', t('The Space Bank is open now! Save some coins there and they grow.'));
+    },
   };
 });
 
-const SOON = { maze: ['rover', 'gem', 'head_Zoe_happy'], slide: ['rock_ice_1', 'rock_ice_2', 'rock_ice_3', 'rover', 'gem', 'head_Pluto_happy'], signal: ['head_Mona_happy', 'tri'], lineup: ['full_Elena_happy'], copycat: ['cc_cat', 'cc_alien'], memory: ['it_star'] };
+const SOON = { maze: ['rover', 'gem', 'head_Zoe_happy'], slide: ['rock_ice_1', 'rock_ice_2', 'rock_ice_3', 'rover', 'gem', 'head_Pluto_happy'], signal: ['head_Mona_happy', 'tri'], lineup: ['full_Elena_happy'], copycat: ['cc_cat', 'cc_alien'], memory: ['it_star'], repair: ['full_Hog_happy', 'head_Hazel_happy'], shop: ['head_Ryan_happy'] };
 export const nextLevel = (p, game) => openLevels(p, game)[0] || 30;
 
 register('levels', ({ game }) => {
@@ -42,7 +48,7 @@ register('levels', ({ game }) => {
   const el = scene(g.bg, 'levels', topbar(ctx, { title: t(g.name), back: () => go('map') }),
     h('div.lvhead', img('pl_' + game), h('div', h('strong', t(g.count[n === 1 ? 0 : 1], { n })), h('br'), n === 30 ? t('You finished them all!') : t('Next: {what}', { what: g.about(next) }))),
     h('div.lvgrid', Array.from({ length: 30 }, dot)), h('div.grow'),
-    button(t('Play level {n}', { n: next }), { kind: 'gold', ic: 'play', cls: 'big.mid', onclick: () => start(next) }));
+    h('div.lvbtns', button(t('Play level {n}', { n: next }), { kind: 'gold', ic: 'play', cls: 'big.mid', onclick: () => start(next) }), game === 'repair' && button(t('Jigsaw'), { cls: 'big.mid', onclick: () => go('jigsaws') })));
   return { el, assets: [bgArt(g.bg), 'pl_' + game, 'coin'], next: SOON[game] || [] };
 });
 

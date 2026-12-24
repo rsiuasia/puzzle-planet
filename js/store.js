@@ -1,3 +1,4 @@
+import { tidyVault } from './world/bank.data.js';
 // Saves players on this device only (localStorage). Nothing is ever sent anywhere.
 //   pp.device        settings, the language and the list of player ids
 //   pp.player.<id>   one player            pp.player.<id>.bak   the last good save before it
@@ -47,6 +48,7 @@ export function tidyPlayer(raw) {
     puzzles: obj(p.puzzles),
     rocket: { engine: part('engine'), boost: part('boost'), body: part('body'), wings: part('wings'), cock: part('cock'), goal: text(rocket.goal, 10, 'engine') },
     seen: obj(p.seen),
+    bank: tidyVault(p.bank), // coins in the Space Bank, or null
     trips: Object.fromEntries(Object.entries(obj(p.trips)).filter(([k, d]) => ['moon', 'mars', 'jupiter', 'saturn', 'neptune'].includes(k) && /^\d{4}-\d\d-\d\d$/.test(d))), // place: day of the first landing
   };
 }
