@@ -22,7 +22,7 @@ export const ZH = {
   'This cannot be undone. Save a backup first if you may want {name} back.': '刪除後無法復原。如果之後可能還需要 {name}，請先儲存備份。', 'Delete forever': '永久刪除', 'Edit': '修改', 'Players': '玩家', 'No players yet.': '還沒有玩家。',
   'Backup': '備份', 'Progress stays on this device. Save a file to keep it safe or move it to your other device.': '遊戲進度只存在這台裝置上。你可以儲存成檔案備份，或移到另一台裝置。', 'Save backup': '儲存備份',
   'Talk about it': '聊一聊', 'After each friend story, a question for you to talk about will show here. Friends open in a later update.': '每看完一個朋友的故事，這裡會出現一個可以一起聊的問題。朋友單元會在之後的更新開放。',
-  'Sound': '聲音', 'Voice': '語音朗讀', 'Voice is on.': '語音已經打開了。', 'Sound effects': '音效', 'Voice speed': '說話速度', 'This is how fast I talk.': '我說話的速度是這樣。', 'Chinese voice': '中文語音', 'Friends': '朋友', '7 friends': '7 位朋友', 'Edit names': '修改名字', 'Unlock all levels': '開放所有關卡',
+  'Sound': '聲音', 'Voice': '語音朗讀', 'Voice is on.': '語音已經打開了。', 'Sound effects': '音效', 'Voice speed': '說話速度', 'This is how fast I talk.': '我說話的速度是這樣。', 'Who reads aloud': '朗讀的聲音', 'Hello! I read the puzzles to you.': '你好！我會把題目讀給你聽。', 'Chinese voice': '中文語音', 'Friends': '朋友', '7 friends': '7 位朋友', 'Edit names': '修改名字', 'Unlock all levels': '開放所有關卡',
   // ---- Star map, levels, done ----
   'Where to, {name}?': '{name}，要去哪裡？', '{n} of 30': '{n} / 30', 'My rocket': '我的火箭', 'Passport': '護照', 'Space Bank': '太空銀行',
   'Maze Moon': '迷宮月球', 'Ice Slide': '冰上滑行', 'Signal Station': '訊號站', 'Alien Lineup': '外星人排排站', 'Copycat Comet': '找不同彗星', 'Rocket Repair': '火箭維修站', 'Space Shop': '太空商店',

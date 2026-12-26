@@ -11,7 +11,7 @@ export const PART_COST = [0, 0, 40, 100, 200, 400]; // cost to reach level 2, 3,
 // When the save format changes, raise FORMAT and add a step here: MIGRATE[1] turns format 1 into 2.
 const MIGRATE = {};
 
-const blankDevice = () => ({ v: FORMAT, ids: [], voice: false, sound: false, rate: 0.9, names: {}, unlockAll: false, lang: 'en', zhVoice: '', resume: null });
+const blankDevice = () => ({ v: FORMAT, ids: [], voice: false, sound: false, rate: 0.9, names: {}, unlockAll: false, lang: 'en', zhVoice: '', pickEn: '', pickZh: '', resume: null });
 export let device = blankDevice();
 const players = new Map();
 export const warnings = { full: null }; // app.js shows a message when saving fails

@@ -3,7 +3,7 @@ import { h, topbar, scene, face, img, icon, dialog, ask, fitText } from '../ui.j
 import { register, go } from '../router.js';
 import { ctx } from '../ctx.js';
 import { device, saveDevice, allPlayers, deletePlayer, makeBackup, readBackup, restoreBackup, getPlayer, FRIENDS, friendName, MAX_PLAYERS } from '../store.js';
-import { say, zhVoices, findVoice } from '../voice.js';
+import { say, zhVoices, findVoice, voices, chosen, choose } from '../voice.js';
 import { play, unlockSound } from '../sound.js';
 import { loadStories, storyOf, words } from './friends.data.js';
 import { t, zh } from '../i18n.js';
@@ -82,6 +82,9 @@ register('parents', async () => {
   const check = (label, key, after) => h('label.opt', label, h('input', { type: 'checkbox', checked: !!device[key], onchange: (e) => { device[key] = e.target.checked; saveDevice(); after?.(); } }));
   // Chinese can be read in Mandarin or in Cantonese, if this device has both voices.
   const kinds = zhVoices(), spoken = zh() && kinds.length > 1 && h('div.opt', t('Chinese voice'), h('span.btns', kinds.map(([id, label]) => h('button.plain' + (device.zhVoice === id ? '.dark' : ''), { onclick: () => { device.zhVoice = id; saveDevice(); findVoice(); say(t('Voice is on.')); go('parents'); } }, label))));
+  // Every voice sounds different, so let them listen and choose.
+  const list = voices(), who = list.length > 1 && h('label.opt', t('Who reads aloud'), h('select.plain', { onchange: (e) => { choose(e.target.value); saveDevice(); say(t('Hello! I read the puzzles to you.')); } },
+    list.map((v) => h('option', { value: v.voiceURI, selected: v.voiceURI === chosen() }, v.name))));
   const file = h('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) restoreFrom(f); } });
   const sec = (area, title, ...kids) => h('section.' + area, h('h2', title), ...kids);
 
@@ -91,7 +94,7 @@ register('parents', async () => {
         sec('s-backup', t('Backup'), h('p', t('Progress stays on this device. Save a file to keep it safe or move it to your other device.')), h('div.btns', h('button.plain.dark', { onclick: saveBackup, disabled: !players.length }, t('Save backup')), h('button.plain', { onclick: () => file.click() }, t('Restore')), file))),
       h('div.pc', sec('s-talk', t('Talk about it'), talks.length ? talks.map((p) => h('p', players.length > 1 && h('b', p.name + t(': ')), words(storyOf(p.talk.id).talk))) : h('p', t('After each friend story, a question for you to talk about will show here.'))),
         sec('s-sound', t('Sound'), check(t('Voice'), 'voice', () => { if (device.voice) say(t('Voice is on.')); }), check(t('Sound effects'), 'sound', () => { unlockSound(); play('coin'); }),
-          spoken, h('label.opt', t('Voice speed'), h('input', { type: 'range', min: '0.6', max: '1.35', step: '0.05', value: String(device.rate), onchange: (e) => { device.rate = +e.target.value; saveDevice(); say(t('This is how fast I talk.')); } }))),
+          spoken, who, h('label.opt', t('Voice speed'), h('input', { type: 'range', min: '0.6', max: '1.35', step: '0.05', value: String(device.rate), onchange: (e) => { device.rate = +e.target.value; saveDevice(); say(t('This is how fast I talk.')); } }))),
         sec('s-friends', t('Friends'), h('div.prow', img('head_Isaac_happy', 'fh'), h('span.grow', t('7 friends')), h('button.plain', { onclick: editNames }, t('Edit names'))), check(t('Unlock all levels'), 'unlockAll')))));
   return { el, assets: ['head_Isaac_happy', ...players.map((p) => 'av_helmet_' + p.helmet)], next: FRIENDS.map((f) => `head_${f}_happy`), shown: () => fitText(el) };
 });

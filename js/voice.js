@@ -5,22 +5,38 @@ import { zh } from './i18n.js';
 const synth = window.speechSynthesis;
 let voice = null;
 
-const here = (test) => (synth?.getVoices() || []).filter((v) => v.localService && test.test(v.lang));
+// Devices list robot-like and joke voices next to the good ones. More points: sounds more like a person.
+const ROBOT = /^(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|albert|bad news|bahh|bells|boing|bubbles|cellos|fred|good news|jester|junior|kathy|organ|ralph|superstar|trinoids|whisper|wobble|zarvox)\b/i;
+const NICE = /^(microsoft )?(samantha|ava|allison|zoe|susan|nicky|aria|zira|jenny|meijia|mei-jia|sinji|sin-ji|hanhan|yating|tracy|美佳|善怡)/i;
+export function points(v) {
+  const id = `${v.name} ${v.voiceURI}`;
+  if (ROBOT.test(v.name) || /eloquence/i.test(v.voiceURI)) return -10;
+  return (/premium/i.test(id) ? 8 : /enhanced|natural|neural/i.test(id) ? 6 : /siri/i.test(id) ? 5 : 0) + (NICE.test(v.name) ? 2 : 0) + (v.default ? 1 : 0) - (/super-compact/i.test(id) ? 1 : 0);
+}
+const best = (list) => list.map((v, i) => [points(v), -i, v]).sort((a, b) => b[0] - a[0] || b[1] - a[1]).map((x) => x[2]);
+const here = (test) => best((synth?.getVoices() || []).filter((v) => v.localService && test.test(v.lang)));
 const MANDARIN = /^(zh|cmn)[-_](Hant[-_])?TW/i, CANTONESE = /^(yue|zh[-_](Hant[-_])?HK)/i;
 // The kinds of Chinese this device can read aloud.
 export const zhVoices = () => [['TW', '國語', MANDARIN], ['HK', '廣東話', CANTONESE]].filter(([, , test]) => here(test).length);
 
-function findZh() {
+function listZh() {
   const tw = here(MANDARIN), hk = here(CANTONESE), any = here(/^(zh|cmn)/i);
   if (!device.zhVoice && tw.length && hk.length) device.zhVoice = navigator.languages?.some((l) => CANTONESE.test(l)) ? 'HK' : 'TW';
-  const mine = device.zhVoice === 'HK' ? [...hk, ...tw] : [...tw, ...hk];
-  return mine[0] || any[0] || null;
+  const mine = device.zhVoice === 'HK' ? [hk, tw] : [tw, hk];
+  const human = (l) => l.some((v) => points(v) >= 0);
+  return mine.find(human) || (human(any) ? any : mine.find((l) => l.length) || any);
 }
+// The voices to choose from, best first. The robots are left out when there is something better.
+export function voices() {
+  const us = here(/^en[-_]US/i), all = zh() ? listZh() : us.some((v) => points(v) >= 0) ? us : here(/^en/i), good = all.filter((v) => points(v) >= 0);
+  return good.length ? good : all;
+}
+const slot = () => (zh() ? 'pickZh' : 'pickEn');
+export const chosen = () => voice?.voiceURI;
+export function choose(uri) { device[slot()] = uri; find(); }
 function find() {
-  if (zh()) { voice = findZh(); document.documentElement.classList.toggle('no-voice', !voice); return; }
-  const list = here(/^en/i);
-  const us = list.filter((v) => /^en[-_]US/i.test(v.lang));
-  voice = us.find((v) => /samantha|ava|allison|zira|aria/i.test(v.name)) || us.find((v) => v.default) || us[0] || list[0] || null;
+  const list = voices();
+  voice = list.find((v) => v.voiceURI === device[slot()]) || list[0] || null;
   document.documentElement.classList.toggle('no-voice', !voice);
 }
 

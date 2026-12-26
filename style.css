@@ -548,7 +548,7 @@ input::placeholder { color: #7883B4; opacity: 1; }
 .pgrid { flex: 1; min-height: 0; } .pc { display: grid; }
 .parents section { background: #FFF; display: flex; flex-direction: column; } .parents h2, .dialog h2 { font-weight: 600; } .parents p { line-height: 1.35; }
 .prow { display: flex; align-items: center; gap: 1.4rem; font-weight: 500; min-width: 0; } .prow .grow { min-width: 0; } .prow small { display: block; font-size: 1.7rem; line-height: 1.3; font-weight: 400; } .prow b { font-weight: 600; } .prow .face { width: 6rem; }
-.fh { width: 5.7rem; } .btns { display: flex; gap: 1.2rem; }
+.fh { width: 5.7rem; } .btns { display: flex; gap: 1.2rem; } select.plain { appearance: none; -webkit-appearance: none; color: inherit; padding-right: 4rem !important; background: #FFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231B2559' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 1.5rem center / 1.2rem; max-width: 24rem; min-width: 0; font: inherit; text-overflow: ellipsis; }
 .opt { display: flex; align-items: center; justify-content: space-between; gap: 2rem; font-weight: 500; min-height: max(4.4rem, 56px); }
 input[type=checkbox] { width: 3rem; height: 3rem; margin: 0; accent-color: var(--navy); } input[type=range] { width: 24rem; height: 56px; margin: 0; accent-color: var(--navy); touch-action: pan-x; }
 .plain { min-height: 5.2rem; padding: 0 2.2rem; border-radius: 2.6rem; border: 2px solid var(--navy); background: #FFF; font-size: 2rem; font-weight: 500; white-space: nowrap; } .plain:disabled { opacity: .45; }
